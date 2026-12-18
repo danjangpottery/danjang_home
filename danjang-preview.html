@@ -83,6 +83,7 @@ header {
 .bar,
 .brand,
 nav,
+.book-bar,
 .book,
 .row,
 .btn,
@@ -136,7 +137,8 @@ nav [aria-current],
   background: #81c849;
   transform: translateY(-2px);
 }
-.toggle {
+.toggle,
+.menu-home {
   display: none;
 }
 h1,
@@ -169,19 +171,52 @@ p {
   position: relative;
   background: #f5f8ef;
 }
-.hero .photo {
+.hero-media {
   position: absolute;
   right: 0;
   top: 0;
   width: 54%;
   height: 100%;
-  object-fit: cover;
+  overflow: hidden;
   border-bottom-left-radius: 150px;
 }
+.hero-media .photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .copy {
-  position: relative;
+  display: grid;
   width: 44%;
-  padding: clamp(48px, 4.7vw, 76px) 0 42px;
+  padding-block: clamp(48px, 5.5vw, 88px);
+}
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.slide .btn {
+  margin-top: auto;
+}
+.hero-media .photo {
+  transition: opacity 0.5s ease;
+}
+.slide {
+  transition: opacity 0.2s ease 0.2s;
+}
+.hero [inert] {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-media .photo,
+  .slide {
+    transition: none;
+  }
 }
 .eyebrow {
   color: var(--dark);
@@ -225,42 +260,57 @@ mark {
   margin-left: 12px;
 }
 .controls {
-  gap: 9px;
-  margin-top: 42px;
-  font: 600 14px Arial;
+  position: absolute;
+  right: clamp(14px, 3vw, 42px);
+  bottom: clamp(12px, 2.4vw, 32px);
+  background: rgb(19 25 16 / 68%);
+  color: white;
+  border-radius: 30px;
+  backdrop-filter: blur(8px);
 }
 .controls button {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   padding: 0;
   display: grid;
   place-items: center;
   background: transparent;
-  border-color: #cad1c4;
+  border: none;
 }
 .controls button:hover {
-  background: white;
+  background: #ffffff30;
 }
-.controls button:first-child svg {
-  transform: rotate(180deg);
+.controls button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
 }
-.controls b {
-  margin-left: 12px;
+.controls button::before {
+  content: "";
 }
-.track {
-  width: 84px;
-  height: 3px;
-  background: #d9e0d3;
-  margin: 0 4px;
+.controls .prev::before,
+.controls .next::before {
+  width: 10px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-2px) rotate(-45deg);
 }
-.track i {
-  display: block;
-  height: 100%;
-  background: var(--green);
+.controls .prev::before {
+  transform: translateX(2px) rotate(135deg);
 }
-.controls span {
-  color: #657060;
+.playback::before {
+  width: 6px;
+  height: 14px;
+  border-inline: 3px solid;
+}
+.playback.paused::before {
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-right: 0;
+  border-left: 12px solid currentColor;
+  margin-left: 3px;
 }
 section.wrap,
 .pad {
@@ -949,6 +999,15 @@ footer p {
   }
 }
 @media (max-width: 800px) {
+  html {
+    --book-height: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  html:not(:has(.booking)) {
+    scroll-padding-bottom: var(--book-height);
+  }
+  body:not(:has(.booking)) {
+    padding-bottom: var(--book-height);
+  }
   .bar {
     height: 64px;
     gap: 8px;
@@ -967,16 +1026,25 @@ footer p {
     color: var(--dark);
     font-size: 30px;
   }
-  .book {
-    margin-left: auto;
-    min-height: 44px;
-    flex: none;
-    gap: 6px;
-    font-size: 14px;
-    padding: 10px 12px;
+  .book-bar {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--book-height);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    justify-content: center;
+    background: white;
+    box-shadow: 0 -4px 18px #14240e12;
+    border-top: 1px solid var(--line);
   }
-  .book svg {
-    width: 17px;
+  .book {
+    width: min(92%, 560px);
+    height: 52px;
+    font-size: 17px;
+    border-radius: 12px;
+  }
+  body:has(.booking) .book-bar,
+  .feature a[href^="#book/"] {
+    display: none;
   }
   nav {
     display: none;
@@ -992,10 +1060,13 @@ footer p {
   nav.open {
     display: grid;
   }
+  .menu-home {
+    display: block;
+  }
   nav a {
     padding: 13px 0;
   }
-  .hero .photo {
+  .hero-media {
     width: 49%;
     border-bottom-left-radius: 74px;
   }
@@ -1078,14 +1149,11 @@ footer p {
     gap: 4px;
   }
   .brand {
-    font-size: clamp(14px, 4.3vw, 19px);
-    gap: 4px;
+    font-size: clamp(16px, 4.8vw, 19px);
+    gap: 6px;
   }
   .brand svg {
-    width: clamp(26px, 8vw, 34px);
-  }
-  .book {
-    padding: 8px 10px;
+    width: 34px;
   }
   .grid:has(> .card) {
     grid-template-columns: 1fr;
@@ -1100,8 +1168,8 @@ footer p {
     display: flex;
     flex-direction: column-reverse;
   }
-  .hero .photo {
-    position: static;
+  .hero-media {
+    position: relative;
     width: 100%;
     height: 56vw;
     border-radius: 0 0 0 55px;
@@ -1122,18 +1190,6 @@ footer p {
     font-size: 14px;
     margin-bottom: 10px;
   }
-  .controls {
-    position: absolute;
-    right: 0;
-    bottom: 37px;
-    margin: 0;
-    gap: 6px;
-  }
-  .controls b,
-  .track,
-  .controls span {
-    display: none;
-  }
   .btn {
     padding: 12px 16px;
   }
@@ -1149,9 +1205,6 @@ footer p {
   }
 }
 @media (max-width: 374px) {
-  .book svg {
-    display: none;
-  }
   .card {
     column-gap: 10px;
   }
@@ -1166,7 +1219,6 @@ footer p {
   <a class="skip" href="#main">본문 바로가기</a>
   <header>
     <div class="wrap bar">
-      <button class="toggle" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기">☰</button>
       <a class="brand" href="#home">
         <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
           <circle fill="#FAC500" cx="33" cy="8" r="6"/>
@@ -1175,12 +1227,16 @@ footer p {
         </svg>
         단장마을 도예체험센터
       </a>
+      <button class="toggle" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기">☰</button>
       <nav id="menu" aria-label="주 메뉴">
+        <a class="menu-home" href="#home">홈으로</a>
         <a href="#classes">체험 안내</a><a href="#artists">작가와 작품</a><a href="#center">센터 소개</a>
       </nav>
-      <a class="book" href="#book">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>체험 예약
-      </a>
+      <div class="book-bar">
+        <a class="book" href="#book">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>체험 예약
+        </a>
+      </div>
     </div>
   </header>
   <main id="main" tabindex="-1"></main>
@@ -1241,7 +1297,7 @@ const artists = [
 ];
 const slides = [
   [
-    0,
+    [0, "물레 위에서 도자기를 빚는 두 손"],
     "단장마을 도예체험센터",
     "흙을 빚고,<br><mark>추억</mark>을 담다",
     "밀양 단장마을에서 나만의 도자기를 만들어 보세요.",
@@ -1249,7 +1305,7 @@ const slides = [
     "classes",
   ],
   [
-    5,
+    [5, "청자 찻잔"],
     "작가와 작품",
     "작가의 손끝에서<br>태어난 <mark>그릇</mark>",
     "도예가의 작업 이야기와 대표 작품을 만나보세요.",
@@ -1257,7 +1313,7 @@ const slides = [
     "artists",
   ],
   [
-    3,
+    [3, "도예 체험실"],
     "센터 소개",
     "밀양에서 만나는<br><mark>도예</mark> 이야기",
     "흙을 빚고 그림을 그리는 공간을 소개합니다.",
@@ -1302,33 +1358,83 @@ function cards(type) {
     "</div>"
   );
 }
+let disposeCarousel;
 function home() {
-  main.innerHTML = `<div class="hero"><div class="wrap"><div class="copy">
-    <div id="slide" aria-live="polite"></div>
-    <div class="controls"><button aria-label="이전 슬라이드">${arrow}</button>
-    <button aria-label="다음 슬라이드">${arrow}</button><b></b><div class="track"><i></i></div><span>03</span></div>
-    </div></div>${photo(0, "물레 위에서 도자기를 빚는 두 손")}</div>
+  main.innerHTML = `<div class="hero" role="region" aria-roledescription="캐러셀" aria-label="센터 주요 소식">
+    <div class="wrap"><div class="copy">
+      ${slides.map(([, label, title, text, button, url], i) => `
+        <div class="slide" ${i ? "inert" : ""}>
+          <div class="eyebrow">${label}</div><h1>${title}</h1><p>${text}</p>${link(url, button)}
+        </div>`).join("")}
+    </div></div>
+    <div class="hero-media">
+      ${slides.map(([image]) => photo(...image)).join("")}
+      <div class="controls">
+        <button class="prev" aria-label="이전 슬라이드"></button>
+        <button class="playback" aria-label="자동 재생 일시정지"></button>
+        <button class="next" aria-label="다음 슬라이드"></button>
+      </div>
+    </div>
+    </div>
     <section class="wrap"><div class="row"><h2>체험 프로그램</h2>${link("classes", "전체 보기", "more")}</div>${cards("classes")}</section>
     <div class="tint"><section class="wrap"><div class="row"><h2>작가와 작품</h2>${link("artists", "전체 보기", "more")}</div>${cards("artists")}</section></div>
     <section class="wrap feature">${photo(3, "도예 체험실")}<div><h2>단장마을 도예체험센터</h2><p>밀양 단장면에서 도예가의 작품을 만나고 직접 흙을 빚어 보세요.</p>${link("center", "센터 소개", "more")}</div></section>`;
+  const copy = $(".copy");
+  const images = document.querySelectorAll(".hero-media img");
+  const playback = $(".playback");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = motion.matches;
+  let hovering = false;
   let pos = 0;
-  function slide(delta) {
-    pos = (pos + delta + slides.length) % slides.length;
-    const [id, label, title, text, button, url] = slides[pos];
-    $("#slide").innerHTML =
-      `<div class="eyebrow">${label}</div><h1>${title}</h1><p>${text}</p>${link(url, button)}`;
-    $(".hero img").src = photos[id];
-    $(".hero img").alt = [
-      "물레 위에서 도자기를 빚는 두 손",
-      "청자 찻잔",
-      "도예 체험실",
-    ][pos];
-    $(".controls b").textContent = "0" + (pos + 1);
-    $(".track i").style.width = ((pos + 1) * 100) / slides.length + "%";
+  let timer;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (paused || hovering || document.hidden || copy.contains(document.activeElement)) return;
+    timer = setTimeout(() => move(1), 5000);
   }
-  slide(0);
-  $(".controls button").onclick = () => slide(-1);
-  $(".controls button+button").onclick = () => slide(1);
+  function move(delta) {
+    pos = (pos + delta + slides.length) % slides.length;
+    images.forEach((image, i) => {
+      image.inert = i !== pos;
+      copy.children[i].inert = i !== pos;
+    });
+    schedule();
+  }
+  function setPaused(value) {
+    paused = value;
+    playback.classList.toggle("paused", paused);
+    playback.setAttribute(
+      "aria-label",
+      paused ? "자동 재생 시작" : "자동 재생 일시정지",
+    );
+    copy.setAttribute("aria-live", paused ? "polite" : "off");
+    schedule();
+  }
+  $(".prev").onclick = () => move(-1);
+  $(".next").onclick = () => move(1);
+  playback.onclick = () => setPaused(!paused);
+  copy.onfocusin = () => clearTimeout(timer);
+  copy.onfocusout = schedule;
+  copy.onpointerenter = (event) => {
+    hovering = event.pointerType === "mouse";
+    schedule();
+  };
+  copy.onpointerleave = () => {
+    hovering = false;
+    schedule();
+  };
+  const motionChanged = () => setPaused(motion.matches);
+  document.addEventListener("visibilitychange", schedule);
+  motion.addEventListener("change", motionChanged);
+  disposeCarousel = () => {
+    copy.onfocusout = null;
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", schedule);
+    motion.removeEventListener("change", motionChanged);
+  };
+  move(0);
+  setPaused(paused);
 }
 function program(c, i) {
   main.innerHTML =
@@ -1635,9 +1741,12 @@ document.addEventListener("keydown", (e) => {
   }
 });
 function render() {
+  disposeCarousel?.();
+  disposeCarousel = null;
   menu(false);
-  const [page, id] = location.hash.slice(1).split("/");
+  const [page, id] = (location.hash.slice(1) || "home").split("/");
   const i = /^\d+$/.test(id) ? Number(id) : -1;
+  $(".book").hash = page === "classes" && classes[i] ? `book/${i}` : "book";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.hash === "#" + (page === "book" ? "classes" : page))
       a.setAttribute("aria-current", "page");

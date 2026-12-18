@@ -64,7 +64,7 @@ const artists = [
 ];
 const slides = [
   [
-    0,
+    [0, "물레 위에서 도자기를 빚는 두 손"],
     "단장마을 도예체험센터",
     "흙을 빚고,<br><mark>추억</mark>을 담다",
     "밀양 단장마을에서 나만의 도자기를 만들어 보세요.",
@@ -72,7 +72,7 @@ const slides = [
     "classes",
   ],
   [
-    "김자숙/김자숙.jpg",
+    ["김자숙/김자숙.jpg", "도예가의 도자기 작품"],
     "작가와 작품",
     "작가의 손끝에서<br>태어난 <mark>그릇</mark>",
     "도예가의 작업 이야기와 대표 작품을 만나보세요.",
@@ -80,7 +80,7 @@ const slides = [
     "artists",
   ],
   [
-    3,
+    [3, "도예 체험실"],
     "센터 소개",
     "밀양에서 만나는<br><mark>도예</mark> 이야기",
     "흙을 빚고 그림을 그리는 공간을 소개합니다.",
@@ -127,33 +127,83 @@ function cards(type) {
     "</div>"
   );
 }
+let disposeCarousel;
 function home() {
-  main.innerHTML = `<div class="hero"><div class="wrap"><div class="copy">
-    <div id="slide" aria-live="polite"></div>
-    <div class="controls"><button aria-label="이전 슬라이드">${arrow}</button>
-    <button aria-label="다음 슬라이드">${arrow}</button><b></b><div class="track"><i></i></div><span>03</span></div>
-    </div></div>${photo(0, "물레 위에서 도자기를 빚는 두 손")}</div>
+  main.innerHTML = `<div class="hero" role="region" aria-roledescription="캐러셀" aria-label="센터 주요 소식">
+    <div class="wrap"><div class="copy">
+      ${slides.map(([, label, title, text, button, url], i) => `
+        <div class="slide" ${i ? "inert" : ""}>
+          <div class="eyebrow">${label}</div><h1>${title}</h1><p>${text}</p>${link(url, button)}
+        </div>`).join("")}
+    </div></div>
+    <div class="hero-media">
+      ${slides.map(([image]) => photo(...image)).join("")}
+      <div class="controls">
+        <button class="prev" aria-label="이전 슬라이드"></button>
+        <button class="playback" aria-label="자동 재생 일시정지"></button>
+        <button class="next" aria-label="다음 슬라이드"></button>
+      </div>
+    </div>
+    </div>
     <section class="wrap"><div class="row"><h2>체험 프로그램</h2>${link("classes", "전체 보기", "more")}</div>${cards("classes")}</section>
     <div class="tint"><section class="wrap"><div class="row"><h2>작가와 작품</h2>${link("artists", "전체 보기", "more")}</div>${cards("artists")}</section></div>
     <section class="wrap feature">${photo(3, "도예 체험실")}<div><h2>단장마을 도예체험센터</h2><p>밀양 단장면에서 도예가의 작품을 만나고 직접 흙을 빚어 보세요.</p>${link("center", "센터 소개", "more")}</div></section>`;
+  const copy = $(".copy");
+  const images = document.querySelectorAll(".hero-media img");
+  const playback = $(".playback");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = motion.matches;
+  let hovering = false;
   let pos = 0;
-  function slide(delta) {
-    pos = (pos + delta + slides.length) % slides.length;
-    const [id, label, title, text, button, url] = slides[pos];
-    $("#slide").innerHTML =
-      `<div class="eyebrow">${label}</div><h1>${title}</h1><p>${text}</p>${link(url, button)}`;
-    $(".hero img").src = photoSrc(id);
-    $(".hero img").alt = [
-      "물레 위에서 도자기를 빚는 두 손",
-      "작가의 도자기 작품",
-      "도예 체험실",
-    ][pos];
-    $(".controls b").textContent = "0" + (pos + 1);
-    $(".track i").style.width = ((pos + 1) * 100) / slides.length + "%";
+  let timer;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (paused || hovering || document.hidden || copy.contains(document.activeElement)) return;
+    timer = setTimeout(() => move(1), 5000);
   }
-  slide(0);
-  $(".controls button").onclick = () => slide(-1);
-  $(".controls button+button").onclick = () => slide(1);
+  function move(delta) {
+    pos = (pos + delta + slides.length) % slides.length;
+    images.forEach((image, i) => {
+      image.inert = i !== pos;
+      copy.children[i].inert = i !== pos;
+    });
+    schedule();
+  }
+  function setPaused(value) {
+    paused = value;
+    playback.classList.toggle("paused", paused);
+    playback.setAttribute(
+      "aria-label",
+      paused ? "자동 재생 시작" : "자동 재생 일시정지",
+    );
+    copy.setAttribute("aria-live", paused ? "polite" : "off");
+    schedule();
+  }
+  $(".prev").onclick = () => move(-1);
+  $(".next").onclick = () => move(1);
+  playback.onclick = () => setPaused(!paused);
+  copy.onfocusin = () => clearTimeout(timer);
+  copy.onfocusout = schedule;
+  copy.onpointerenter = (event) => {
+    hovering = event.pointerType === "mouse";
+    schedule();
+  };
+  copy.onpointerleave = () => {
+    hovering = false;
+    schedule();
+  };
+  const motionChanged = () => setPaused(motion.matches);
+  document.addEventListener("visibilitychange", schedule);
+  motion.addEventListener("change", motionChanged);
+  disposeCarousel = () => {
+    copy.onfocusout = null;
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", schedule);
+    motion.removeEventListener("change", motionChanged);
+  };
+  move(0);
+  setPaused(paused);
 }
 function program(c, i) {
   main.innerHTML =
@@ -460,9 +510,12 @@ document.addEventListener("keydown", (e) => {
   }
 });
 function render() {
+  disposeCarousel?.();
+  disposeCarousel = null;
   menu(false);
-  const [page, id] = location.hash.slice(1).split("/");
+  const [page, id] = (location.hash.slice(1) || "home").split("/");
   const i = /^\d+$/.test(id) ? Number(id) : -1;
+  $(".book").hash = page === "classes" && classes[i] ? `book/${i}` : "book";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.hash === "#" + (page === "book" ? "classes" : page))
       a.setAttribute("aria-current", "page");

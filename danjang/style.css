@@ -77,6 +77,7 @@ header {
 .bar,
 .brand,
 nav,
+.book-bar,
 .book,
 .row,
 .btn,
@@ -130,7 +131,8 @@ nav [aria-current],
   background: #81c849;
   transform: translateY(-2px);
 }
-.toggle {
+.toggle,
+.menu-home {
   display: none;
 }
 h1,
@@ -163,19 +165,52 @@ p {
   position: relative;
   background: #f5f8ef;
 }
-.hero .photo {
+.hero-media {
   position: absolute;
   right: 0;
   top: 0;
   width: 54%;
   height: 100%;
-  object-fit: cover;
+  overflow: hidden;
   border-bottom-left-radius: 150px;
 }
+.hero-media .photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .copy {
-  position: relative;
+  display: grid;
   width: 44%;
-  padding: clamp(48px, 4.7vw, 76px) 0 42px;
+  padding-block: clamp(48px, 5.5vw, 88px);
+}
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.slide .btn {
+  margin-top: auto;
+}
+.hero-media .photo {
+  transition: opacity 0.5s ease;
+}
+.slide {
+  transition: opacity 0.2s ease 0.2s;
+}
+.hero [inert] {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-media .photo,
+  .slide {
+    transition: none;
+  }
 }
 .eyebrow {
   color: var(--dark);
@@ -219,42 +254,57 @@ mark {
   margin-left: 12px;
 }
 .controls {
-  gap: 9px;
-  margin-top: 42px;
-  font: 600 14px Arial;
+  position: absolute;
+  right: clamp(14px, 3vw, 42px);
+  bottom: clamp(12px, 2.4vw, 32px);
+  background: rgb(19 25 16 / 68%);
+  color: white;
+  border-radius: 30px;
+  backdrop-filter: blur(8px);
 }
 .controls button {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   padding: 0;
   display: grid;
   place-items: center;
   background: transparent;
-  border-color: #cad1c4;
+  border: none;
 }
 .controls button:hover {
-  background: white;
+  background: #ffffff30;
 }
-.controls button:first-child svg {
-  transform: rotate(180deg);
+.controls button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
 }
-.controls b {
-  margin-left: 12px;
+.controls button::before {
+  content: "";
 }
-.track {
-  width: 84px;
-  height: 3px;
-  background: #d9e0d3;
-  margin: 0 4px;
+.controls .prev::before,
+.controls .next::before {
+  width: 10px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-2px) rotate(-45deg);
 }
-.track i {
-  display: block;
-  height: 100%;
-  background: var(--green);
+.controls .prev::before {
+  transform: translateX(2px) rotate(135deg);
 }
-.controls span {
-  color: #657060;
+.playback::before {
+  width: 6px;
+  height: 14px;
+  border-inline: 3px solid;
+}
+.playback.paused::before {
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-right: 0;
+  border-left: 12px solid currentColor;
+  margin-left: 3px;
 }
 section.wrap,
 .pad {
@@ -943,6 +993,15 @@ footer p {
   }
 }
 @media (max-width: 800px) {
+  html {
+    --book-height: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  html:not(:has(.booking)) {
+    scroll-padding-bottom: var(--book-height);
+  }
+  body:not(:has(.booking)) {
+    padding-bottom: var(--book-height);
+  }
   .bar {
     height: 64px;
     gap: 8px;
@@ -961,16 +1020,25 @@ footer p {
     color: var(--dark);
     font-size: 30px;
   }
-  .book {
-    margin-left: auto;
-    min-height: 44px;
-    flex: none;
-    gap: 6px;
-    font-size: 14px;
-    padding: 10px 12px;
+  .book-bar {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--book-height);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    justify-content: center;
+    background: white;
+    box-shadow: 0 -4px 18px #14240e12;
+    border-top: 1px solid var(--line);
   }
-  .book svg {
-    width: 17px;
+  .book {
+    width: min(92%, 560px);
+    height: 52px;
+    font-size: 17px;
+    border-radius: 12px;
+  }
+  body:has(.booking) .book-bar,
+  .feature a[href^="#book/"] {
+    display: none;
   }
   nav {
     display: none;
@@ -986,10 +1054,13 @@ footer p {
   nav.open {
     display: grid;
   }
+  .menu-home {
+    display: block;
+  }
   nav a {
     padding: 13px 0;
   }
-  .hero .photo {
+  .hero-media {
     width: 49%;
     border-bottom-left-radius: 74px;
   }
@@ -1072,14 +1143,11 @@ footer p {
     gap: 4px;
   }
   .brand {
-    font-size: clamp(14px, 4.3vw, 19px);
-    gap: 4px;
+    font-size: clamp(16px, 4.8vw, 19px);
+    gap: 6px;
   }
   .brand svg {
-    width: clamp(26px, 8vw, 34px);
-  }
-  .book {
-    padding: 8px 10px;
+    width: 34px;
   }
   .grid:has(> .card) {
     grid-template-columns: 1fr;
@@ -1094,8 +1162,8 @@ footer p {
     display: flex;
     flex-direction: column-reverse;
   }
-  .hero .photo {
-    position: static;
+  .hero-media {
+    position: relative;
     width: 100%;
     height: 56vw;
     border-radius: 0 0 0 55px;
@@ -1116,18 +1184,6 @@ footer p {
     font-size: 14px;
     margin-bottom: 10px;
   }
-  .controls {
-    position: absolute;
-    right: 0;
-    bottom: 37px;
-    margin: 0;
-    gap: 6px;
-  }
-  .controls b,
-  .track,
-  .controls span {
-    display: none;
-  }
   .btn {
     padding: 12px 16px;
   }
@@ -1143,9 +1199,6 @@ footer p {
   }
 }
 @media (max-width: 374px) {
-  .book svg {
-    display: none;
-  }
   .card {
     column-gap: 10px;
   }
