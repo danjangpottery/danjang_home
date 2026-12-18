@@ -27,28 +27,39 @@ const classes = [
 ];
 const artists = [
   {
-    name: "김도윤",
-    image: 4,
-    tag: "백자",
-    desc: "흰 흙을 물레로 빚어 달항아리의 둥근 선과 비대칭을 표현합니다.",
-    works: [
-      { name: "백자 달항아리", image: 4, store: "" },
-      { name: "청자 찻잔 세트", image: 5, store: "" },
-    ],
+    name: "김자숙",
+    image: "김자숙/김자숙.jpg",
+    tag: "다기",
+    desc: "맑은 백자와 청자의 다기를 중심으로 작업합니다.",
+    works: [{ name: "다기 모음", image: "김자숙/김자숙.jpg", store: "" }],
   },
   {
-    name: "이서진",
-    image: 5,
-    tag: "차 도구",
-    desc: "찻잔을 쥐었을 때의 무게와 입술에 닿는 가장자리의 두께를 살피며 작업합니다.",
-    works: [{ name: "비취빛 찻잔", image: 5, store: "" }],
+    name: "신효범",
+    image: "신효범/신효범.jpg",
+    tag: "찻잔",
+    desc: "손에 쥐는 감촉을 살린 다양한 찻잔을 만듭니다.",
+    works: [{ name: "찻잔 모음", image: "신효범/신효범.jpg", store: "" }],
   },
   {
-    name: "박지호",
-    image: 6,
+    name: "장석현",
+    image: "장석현/장석현.jpg",
     tag: "생활 도자",
-    desc: "흙의 거친 질감을 살려 일상에서 쓰는 다관과 찻잔을 만듭니다.",
-    works: [{ name: "흙빛 다관과 잔", image: 6, store: "" }],
+    desc: "찻잔과 소품 등 일상에서 쓰는 도자를 만듭니다.",
+    works: [{ name: "생활 도자 모음", image: "장석현/장석현.jpg", store: "" }],
+  },
+  {
+    name: "정해원",
+    image: "정해원/정해원.jpg",
+    tag: "핸드페인팅",
+    desc: "접시와 그릇에 그림과 무늬를 그려 넣습니다.",
+    works: [{ name: "페인팅 도자 모음", image: "정해원/정해원.jpg", store: "" }],
+  },
+  {
+    name: "황대순",
+    image: "황대순/황대순.jpg",
+    tag: "질감 도자",
+    desc: "흙의 질감을 살린 그릇과 잔을 만듭니다.",
+    works: [{ name: "질감 도자 모음", image: "황대순/황대순.jpg", store: "" }],
   },
 ];
 const slides = [
@@ -61,7 +72,7 @@ const slides = [
     "classes",
   ],
   [
-    5,
+    "김자숙/김자숙.jpg",
     "작가와 작품",
     "작가의 손끝에서<br>태어난 <mark>그릇</mark>",
     "도예가의 작업 이야기와 대표 작품을 만나보세요.",
@@ -81,8 +92,10 @@ const $ = (selector) => document.querySelector(selector);
 const main = $("main");
 const arrow =
   '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';
+const photoSrc = (id) =>
+  typeof id === "number" ? `images/${id}.webp` : `images/${id}`;
 const photo = (id, alt) =>
-  `<img class="photo" src="images/${id}.webp" alt="${alt}">`;
+  `<img class="photo" src="${photoSrc(id)}" alt="${alt}">`;
 const link = (url, label, cls = "btn") =>
   `<a class="${cls}" href="#${url}">${label}${arrow}</a>`;
 const money = (value) => value.toLocaleString("ko-KR") + "원";
@@ -129,10 +142,10 @@ function home() {
     const [id, label, title, text, button, url] = slides[pos];
     $("#slide").innerHTML =
       `<div class="eyebrow">${label}</div><h1>${title}</h1><p>${text}</p>${link(url, button)}`;
-    $(".hero img").src = "images/" + id + ".webp";
+    $(".hero img").src = photoSrc(id);
     $(".hero img").alt = [
       "물레 위에서 도자기를 빚는 두 손",
-      "청자 찻잔",
+      "작가의 도자기 작품",
       "도예 체험실",
     ][pos];
     $(".controls b").textContent = "0" + (pos + 1);
