@@ -64,7 +64,8 @@ main:focus {
 .skip:focus {
   top: 0;
 }
-.wrap {
+.wrap,
+.hero-visual {
   width: min(1200px, 88%);
   margin: auto;
 }
@@ -167,15 +168,12 @@ p {
   touch-action: pan-y pinch-zoom;
 }
 .hero-visual {
+  padding-bottom: clamp(24px, 3vw, 48px);
+}
+.hero-media {
   position: absolute;
   inset: 0 0 0 auto;
   width: 54%;
-  display: flex;
-  flex-direction: column;
-}
-.hero-media {
-  position: relative;
-  flex: 1;
   overflow: hidden;
   border-bottom-left-radius: 150px;
 }
@@ -191,7 +189,7 @@ p {
 .copy {
   display: grid;
   width: 44%;
-  padding-block: clamp(48px, 5.5vw, 88px);
+  padding-block: clamp(48px, 5.5vw, 88px) 12px;
 }
 .slide {
   grid-area: 1 / 1;
@@ -261,28 +259,22 @@ mark {
   margin-left: 12px;
 }
 .controls {
-  position: absolute;
-  bottom: clamp(18px, 2vw, 32px);
-  align-self: center;
-  gap: 6px;
-  color: white;
+  width: fit-content;
+  gap: 2px;
+  color: var(--dark);
 }
 .controls button {
   width: 40px;
   height: 40px;
-  border-radius: 24px;
+  border-radius: 4px;
   padding: 0;
   display: grid;
   place-items: center;
   background: transparent;
   border: none;
 }
-.controls > button,
-.dots {
-  background: rgb(19 25 16 / 62%);
-  backdrop-filter: blur(6px);
-}
 .controls > button {
+  color: #55664e;
   pointer-events: none;
   opacity: 0;
 }
@@ -292,7 +284,7 @@ mark {
   opacity: 1;
 }
 .controls > button:hover {
-  background: rgb(19 25 16 / 78%);
+  color: var(--dark);
 }
 .controls button:focus-visible {
   outline: 2px solid currentColor;
@@ -300,8 +292,8 @@ mark {
 }
 .controls > button::before {
   content: "";
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: translateX(-2px) rotate(-45deg);
@@ -311,8 +303,6 @@ mark {
 }
 .dots {
   display: flex;
-  border-radius: 24px;
-  padding-inline: 7px;
 }
 .dots button {
   width: 28px;
@@ -322,13 +312,12 @@ mark {
   width: 8px;
   height: 8px;
   border-radius: 8px;
-  background: currentColor;
-  opacity: 0.55;
-  transition: width 0.2s, opacity 0.2s;
+  background: #aab8a3;
+  transition: width 0.2s, background-color 0.2s;
 }
 .dots button:hover::before,
 .dots [aria-current="true"]::before {
-  opacity: 1;
+  background: currentColor;
 }
 .dots [aria-current="true"]::before {
   width: 22px;
@@ -1108,25 +1097,25 @@ footer p {
     padding: 13px 0;
   }
   .hero-visual {
+    position: absolute;
+    inset: 0 0 0 auto;
     width: 49%;
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
   }
   .hero-media {
+    position: relative;
+    width: 100%;
+    flex: 1;
     border-bottom-left-radius: 74px;
   }
   .controls {
-    position: static;
-    color: var(--dark);
-  }
-  .dots {
-    background: none;
-    backdrop-filter: none;
-  }
-  .dots [aria-current="false"]::before {
-    background: #aab8a3;
-    opacity: 1;
+    align-self: center;
   }
   .copy {
     width: 51%;
+    padding-block: 48px;
   }
   .grid,
   .feature {
