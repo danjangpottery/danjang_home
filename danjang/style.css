@@ -609,16 +609,8 @@ label > * {
 .full {
   grid-column: 1/-1;
 }
-.notice {
-  margin-top: 22px;
-  color: #60695c;
-  text-align: center;
-  font-size: 14px;
-}
-.notice strong {
-  margin-right: 6px;
-  color: var(--ink);
-  background: linear-gradient(transparent 65%, #fac50066 65%);
+main:has(.booking) + footer small {
+  display: none;
 }
 @media (max-width: 840px) {
   .booking {
@@ -706,9 +698,6 @@ label > * {
   .booking form > .row:last-child {
     flex-direction: column;
     align-items: stretch;
-  }
-  .notice {
-    font-size: 13px;
   }
 }
 footer {

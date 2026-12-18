@@ -259,14 +259,12 @@ function booking(index) {
             <button class="btn" id="continue" disabled>예약자 정보 입력${arrow}</button>
           </div>
         </div>
-        <div class="notice"><strong>예시 일정</strong> 실제 예약은 접수되지 않으며, 입력 내용은 저장하거나 전송하지 않습니다.</div>
       </div>
       <div class="form">
         <form autocomplete="off" hidden>
           <div class="selection row"><div><strong id="chosen-course"></strong><div id="chosen-time"></div></div>
             <button type="button" id="change-day">일정 변경</button>
           </div>
-          <div class="notice"><strong>예약 시연</strong> 이름과 연락처는 예시로 입력해 주세요.</div>
           <div class="fields">
             <label>예약 유형<select name="group"><option>개인 · 가족</option><option>단체</option></select></label>
             <label>참여 인원<input name="count" type="number" min="1" max="99" value="1" required></label>
@@ -276,7 +274,7 @@ function booking(index) {
           </div>
           <div class="row"><strong id="cost" aria-live="polite"></strong><button class="btn">예약 내용 확인${arrow}</button></div>
         </form>
-        <div id="review" hidden><h2>예약 내용 확인</h2><dl></dl><div class="row"><button>수정하기</button>${link("home", "시연 종료")}</div></div>
+        <div id="review" hidden><h2>예약 내용 확인</h2><dl></dl><div class="row"><button>수정하기</button>${link("home", "홈으로")}</div></div>
       </div>
     </div>`;
   const form = $(".booking form");
@@ -424,7 +422,6 @@ function booking(index) {
       휴대전화: f.phone,
       "요청 사항": f.note || "없음",
       "예상 금액": total(),
-      "접수 상태": "미접수 (시연용)",
     })) {
       const dt = document.createElement("dt"),
         dd = document.createElement("dd");
