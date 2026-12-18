@@ -136,12 +136,19 @@ function home() {
           <div class="eyebrow">${label}</div><h1>${title}</h1><p>${text}</p>${link(url, button)}
         </div>`).join("")}
     </div></div>
-    <div class="hero-media">
-      ${slides.map(([image]) => photo(...image)).join("")}
-    </div>
-    <div class="controls">
-      <button class="prev" aria-label="이전 슬라이드"></button>
-      <button class="next" aria-label="다음 슬라이드"></button>
+    <div class="hero-visual">
+      <div class="hero-media">
+        ${slides.map(([image]) => photo(...image)).join("")}
+      </div>
+      <div class="controls" role="group" aria-label="배너 이동">
+        <button class="prev" aria-label="이전 슬라이드"></button>
+        <div class="dots">
+          ${slides.map(([, label], i) =>
+            `<button aria-label="${i + 1}번째 배너: ${label}"></button>`
+          ).join("")}
+        </div>
+        <button class="next" aria-label="다음 슬라이드"></button>
+      </div>
     </div>
     </div>
     <section class="wrap"><div class="row"><h2>체험 프로그램</h2>${link("classes", "전체 보기", "more")}</div>${cards("classes")}</section>
@@ -151,6 +158,7 @@ function home() {
   const copy = $(".copy");
   const media = $(".hero-media");
   const images = media.querySelectorAll("img");
+  const dots = hero.querySelectorAll(".dots button");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let hovering = false;
   let drag = null;
@@ -171,6 +179,7 @@ function home() {
     images.forEach((image, i) => {
       image.inert = i !== pos;
       copy.children[i].inert = i !== pos;
+      dots[i].setAttribute("aria-current", String(i === pos));
       // 순환할 때 화면 밖의 사진은 반대편으로 즉시 옮깁니다.
       const offset = (i - pos + slides.length) % slides.length;
       const side = offset === slides.length - 1 ? -1 : offset;
@@ -181,6 +190,9 @@ function home() {
   }
   $(".prev").onclick = () => move(-1);
   $(".next").onclick = () => move(1);
+  dots.forEach((dot, i) => {
+    dot.onclick = () => move(i - pos);
+  });
   hero.onfocusin = hero.onfocusout = schedule;
   hero.onpointerenter = hero.onpointerleave = (event) => {
     if (event.pointerType !== "mouse") return;

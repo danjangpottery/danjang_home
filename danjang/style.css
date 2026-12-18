@@ -166,17 +166,16 @@ p {
   background: #f5f8ef;
   touch-action: pan-y pinch-zoom;
 }
-@media (min-width: 801px) {
-  .hero .wrap {
-    width: min(1200px, 88%, calc(100% - 136px));
-  }
+.hero-visual {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 54%;
+  display: flex;
+  flex-direction: column;
 }
 .hero-media {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 54%;
-  height: 100%;
+  position: relative;
+  flex: 1;
   overflow: hidden;
   border-bottom-left-radius: 150px;
 }
@@ -263,45 +262,46 @@ mark {
 }
 .controls {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  inset-inline: clamp(12px, 1.5vw, 36px);
-  justify-content: space-between;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-.hero:hover .controls,
-.hero:has(:focus-visible) .controls {
-  opacity: 1;
-}
-.hero:hover .controls button,
-.controls button:focus-visible {
-  pointer-events: auto;
+  bottom: clamp(18px, 2vw, 32px);
+  align-self: center;
+  gap: 6px;
+  color: white;
 }
 .controls button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 24px;
   padding: 0;
   display: grid;
   place-items: center;
-  background: rgb(19 25 16 / 56%);
-  color: white;
+  background: transparent;
   border: none;
+}
+.controls > button,
+.dots {
+  background: rgb(19 25 16 / 62%);
   backdrop-filter: blur(6px);
 }
-.controls button:hover {
+.controls > button {
+  pointer-events: none;
+  opacity: 0;
+}
+.hero:hover .controls > button,
+.hero:has(:focus-visible) .controls > button {
+  pointer-events: auto;
+  opacity: 1;
+}
+.controls > button:hover {
   background: rgb(19 25 16 / 78%);
 }
 .controls button:focus-visible {
-  outline: 2px solid white;
-  outline-offset: -4px;
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
 }
-.controls button::before {
+.controls > button::before {
   content: "";
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: translateX(-2px) rotate(-45deg);
@@ -309,8 +309,32 @@ mark {
 .controls .prev::before {
   transform: translateX(2px) rotate(135deg);
 }
+.dots {
+  display: flex;
+  border-radius: 24px;
+  padding-inline: 7px;
+}
+.dots button {
+  width: 28px;
+}
+.dots button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: currentColor;
+  opacity: 0.55;
+  transition: width 0.2s, opacity 0.2s;
+}
+.dots button:hover::before,
+.dots [aria-current="true"]::before {
+  opacity: 1;
+}
+.dots [aria-current="true"]::before {
+  width: 22px;
+}
 @media (max-width: 800px), (hover: none) {
-  .controls {
+  .controls > button {
     display: none;
   }
   .hero-media .photo {
@@ -323,7 +347,8 @@ mark {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .controls,
+  .controls button,
+  .dots button::before,
   .hero-media:not(.dragging) .photo.moving {
     transition: none;
   }
@@ -1082,9 +1107,23 @@ footer p {
   nav a {
     padding: 13px 0;
   }
-  .hero-media {
+  .hero-visual {
     width: 49%;
+  }
+  .hero-media {
     border-bottom-left-radius: 74px;
+  }
+  .controls {
+    position: static;
+    color: var(--dark);
+  }
+  .dots {
+    background: none;
+    backdrop-filter: none;
+  }
+  .dots [aria-current="false"]::before {
+    background: #aab8a3;
+    opacity: 1;
   }
   .copy {
     width: 51%;
@@ -1184,14 +1223,16 @@ footer p {
     display: flex;
     flex-direction: column-reverse;
   }
-  .hero-media {
-    position: relative;
+  .hero-visual {
+    position: static;
     width: 100%;
-    height: 56vw;
+  }
+  .hero-media {
+    flex: 0 0 56vw;
     border-radius: 0 0 0 55px;
   }
   .copy {
-    padding: 28px 0 32px;
+    padding: 0 0 32px;
     width: 100%;
   }
   .hero h1 {
