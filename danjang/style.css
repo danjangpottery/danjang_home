@@ -11,6 +11,7 @@
 }
 body {
   margin: 0;
+  background: white;
   color: var(--ink);
   font:
     16px/1.6 "Pretendard",
@@ -359,6 +360,232 @@ button:disabled {
   color: #576053;
   cursor: default;
 }
+.booking {
+  max-width: 1020px;
+  padding-block: 40px 64px;
+  font-variant-numeric: tabular-nums;
+}
+.booking-title {
+  margin-bottom: 24px;
+}
+.booking h1 {
+  font-size: 36px;
+}
+.booking h2 {
+  font-size: 21px;
+}
+.booking-title ol,
+.booking-title li,
+.months,
+.courses button {
+  display: flex;
+  align-items: center;
+}
+.booking-title ol {
+  margin: 0;
+  padding: 0;
+  gap: 14px;
+  color: #6c7569;
+  font-size: 14px;
+}
+.booking-title li {
+  gap: 7px;
+  counter-increment: step;
+}
+.booking-title li::before {
+  content: counter(step);
+  background: #eff2ec;
+  border-radius: 50%;
+  width: 24px;
+  text-align: center;
+  line-height: 24px;
+}
+.booking-title li:not(:last-child)::after {
+  content: "";
+  width: 24px;
+  height: 1px;
+  margin-left: 7px;
+  background: var(--line);
+}
+.booking-title [aria-current],
+#chosen-day {
+  color: var(--dark);
+  font-weight: 700;
+}
+.booking-title [aria-current]::before,
+#days [aria-pressed="true"] {
+  background: var(--dark);
+  color: white;
+}
+.courses,
+#slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.courses button {
+  gap: 14px;
+  border-radius: 14px;
+  padding: 12px;
+  font-weight: 700;
+  text-align: left;
+  font-size: 17px;
+}
+.courses img {
+  width: 66px;
+  height: 62px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.booking small {
+  display: block;
+  color: #616a5d;
+  font-size: 14px;
+  font-weight: 400;
+}
+.courses [aria-pressed="true"],
+#slots [aria-pressed="true"] {
+  background: var(--pale);
+  border-color: var(--dark);
+  box-shadow: inset 0 0 0 1px var(--dark);
+  color: var(--dark);
+}
+.booking [aria-pressed="true"] small {
+  color: var(--dark);
+}
+.picker {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-top: 20px;
+}
+.calendar,
+.times {
+  padding: clamp(20px, 3vw, 34px);
+  min-width: 0;
+}
+.months {
+  gap: 8px;
+}
+.months button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+.months button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-2px) rotate(-45deg);
+}
+#prev-month::before {
+  transform: translateX(2px) rotate(135deg);
+}
+.months button:disabled,
+#days button:disabled {
+  color: #abb2a7;
+  background: transparent;
+}
+#month {
+  min-width: 6em;
+  text-align: center;
+}
+.week,
+#days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+.week {
+  margin: 20px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: #616a5d;
+  font-size: 14px;
+}
+.week span:first-child {
+  color: #b34d42;
+}
+.week span:last-child {
+  color: #3f6498;
+}
+#days {
+  row-gap: 4px;
+}
+#days button {
+  border: 0;
+  padding: 0;
+  width: min(100%, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 600;
+}
+#days [aria-current="date"] {
+  text-decoration: underline 3px var(--yellow);
+  text-underline-offset: 4px;
+}
+.times {
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.times > .row {
+  min-height: 38px;
+}
+#slots button {
+  font-size: 19px;
+  font-weight: 700;
+  padding: 10px 0;
+  border-radius: 12px;
+}
+#slots button:disabled {
+  background: #f5f6f4;
+  color: #7b8478;
+}
+.selection {
+  background: var(--pale);
+  padding: 18px 22px;
+  border-radius: 12px;
+  margin-top: auto;
+}
+#when,
+#chosen-time {
+  color: #566052;
+  font-size: 15px;
+}
+.selection .row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dae6d1;
+  font-size: 14px;
+}
+#price {
+  font-size: 21px;
+}
+.booking .btn:disabled {
+  background: #edf0eb;
+  color: #687264;
+  transform: none;
+}
+#change-day {
+  flex: none;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+@media (hover: hover) {
+  .booking button[aria-pressed="false"]:enabled:hover,
+  .months button:enabled:hover {
+    background: var(--pale);
+    border-color: var(--green);
+  }
+}
 .form {
   max-width: 740px;
   margin: auto;
@@ -383,9 +610,106 @@ label > * {
   grid-column: 1/-1;
 }
 .notice {
-  background: #fff9de;
-  padding: 18px;
-  border-radius: 10px;
+  margin-top: 22px;
+  color: #60695c;
+  text-align: center;
+  font-size: 14px;
+}
+.notice strong {
+  margin-right: 6px;
+  color: var(--ink);
+  background: linear-gradient(transparent 65%, #fac50066 65%);
+}
+@media (max-width: 840px) {
+  .booking {
+    max-width: 620px;
+    padding-block: 24px 36px;
+  }
+  .booking-title {
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .booking h1 {
+    font-size: 28px;
+  }
+  .booking-title ol,
+  .courses,
+  #slots {
+    gap: 7px;
+  }
+  .booking-title li {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .booking-title li:not(:last-child)::after {
+    width: 10px;
+    margin-left: 3px;
+  }
+  .courses button {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.35;
+    padding: 6px 6px 10px;
+  }
+  .courses img {
+    width: 100%;
+    height: clamp(48px, 14vw, 84px);
+  }
+  .courses span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .courses small {
+    font-size: 12px;
+  }
+  .picker {
+    grid-template-columns: 1fr;
+    margin-top: 14px;
+  }
+  .times {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    gap: 14px;
+  }
+  .calendar,
+  .times {
+    padding: 16px clamp(10px, 4vw, 24px);
+  }
+  .booking h2 {
+    font-size: 18px;
+  }
+  .calendar .row,
+  .months {
+    gap: 4px;
+  }
+  .months button {
+    width: 34px;
+    height: 34px;
+  }
+  #month {
+    font-size: 15px;
+  }
+  .week {
+    margin: 12px 0 6px;
+  }
+  .selection {
+    padding: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .booking form > .row:last-child {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .notice {
+    font-size: 13px;
+  }
 }
 footer {
   border-top: 1px solid var(--line);

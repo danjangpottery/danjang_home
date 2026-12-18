@@ -17,6 +17,7 @@
 }
 body {
   margin: 0;
+  background: white;
   color: var(--ink);
   font:
     16px/1.6 "Pretendard",
@@ -365,6 +366,232 @@ button:disabled {
   color: #576053;
   cursor: default;
 }
+.booking {
+  max-width: 1020px;
+  padding-block: 40px 64px;
+  font-variant-numeric: tabular-nums;
+}
+.booking-title {
+  margin-bottom: 24px;
+}
+.booking h1 {
+  font-size: 36px;
+}
+.booking h2 {
+  font-size: 21px;
+}
+.booking-title ol,
+.booking-title li,
+.months,
+.courses button {
+  display: flex;
+  align-items: center;
+}
+.booking-title ol {
+  margin: 0;
+  padding: 0;
+  gap: 14px;
+  color: #6c7569;
+  font-size: 14px;
+}
+.booking-title li {
+  gap: 7px;
+  counter-increment: step;
+}
+.booking-title li::before {
+  content: counter(step);
+  background: #eff2ec;
+  border-radius: 50%;
+  width: 24px;
+  text-align: center;
+  line-height: 24px;
+}
+.booking-title li:not(:last-child)::after {
+  content: "";
+  width: 24px;
+  height: 1px;
+  margin-left: 7px;
+  background: var(--line);
+}
+.booking-title [aria-current],
+#chosen-day {
+  color: var(--dark);
+  font-weight: 700;
+}
+.booking-title [aria-current]::before,
+#days [aria-pressed="true"] {
+  background: var(--dark);
+  color: white;
+}
+.courses,
+#slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.courses button {
+  gap: 14px;
+  border-radius: 14px;
+  padding: 12px;
+  font-weight: 700;
+  text-align: left;
+  font-size: 17px;
+}
+.courses img {
+  width: 66px;
+  height: 62px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.booking small {
+  display: block;
+  color: #616a5d;
+  font-size: 14px;
+  font-weight: 400;
+}
+.courses [aria-pressed="true"],
+#slots [aria-pressed="true"] {
+  background: var(--pale);
+  border-color: var(--dark);
+  box-shadow: inset 0 0 0 1px var(--dark);
+  color: var(--dark);
+}
+.booking [aria-pressed="true"] small {
+  color: var(--dark);
+}
+.picker {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-top: 20px;
+}
+.calendar,
+.times {
+  padding: clamp(20px, 3vw, 34px);
+  min-width: 0;
+}
+.months {
+  gap: 8px;
+}
+.months button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+.months button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-2px) rotate(-45deg);
+}
+#prev-month::before {
+  transform: translateX(2px) rotate(135deg);
+}
+.months button:disabled,
+#days button:disabled {
+  color: #abb2a7;
+  background: transparent;
+}
+#month {
+  min-width: 6em;
+  text-align: center;
+}
+.week,
+#days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+.week {
+  margin: 20px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: #616a5d;
+  font-size: 14px;
+}
+.week span:first-child {
+  color: #b34d42;
+}
+.week span:last-child {
+  color: #3f6498;
+}
+#days {
+  row-gap: 4px;
+}
+#days button {
+  border: 0;
+  padding: 0;
+  width: min(100%, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 600;
+}
+#days [aria-current="date"] {
+  text-decoration: underline 3px var(--yellow);
+  text-underline-offset: 4px;
+}
+.times {
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.times > .row {
+  min-height: 38px;
+}
+#slots button {
+  font-size: 19px;
+  font-weight: 700;
+  padding: 10px 0;
+  border-radius: 12px;
+}
+#slots button:disabled {
+  background: #f5f6f4;
+  color: #7b8478;
+}
+.selection {
+  background: var(--pale);
+  padding: 18px 22px;
+  border-radius: 12px;
+  margin-top: auto;
+}
+#when,
+#chosen-time {
+  color: #566052;
+  font-size: 15px;
+}
+.selection .row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dae6d1;
+  font-size: 14px;
+}
+#price {
+  font-size: 21px;
+}
+.booking .btn:disabled {
+  background: #edf0eb;
+  color: #687264;
+  transform: none;
+}
+#change-day {
+  flex: none;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+@media (hover: hover) {
+  .booking button[aria-pressed="false"]:enabled:hover,
+  .months button:enabled:hover {
+    background: var(--pale);
+    border-color: var(--green);
+  }
+}
 .form {
   max-width: 740px;
   margin: auto;
@@ -389,9 +616,106 @@ label > * {
   grid-column: 1/-1;
 }
 .notice {
-  background: #fff9de;
-  padding: 18px;
-  border-radius: 10px;
+  margin-top: 22px;
+  color: #60695c;
+  text-align: center;
+  font-size: 14px;
+}
+.notice strong {
+  margin-right: 6px;
+  color: var(--ink);
+  background: linear-gradient(transparent 65%, #fac50066 65%);
+}
+@media (max-width: 840px) {
+  .booking {
+    max-width: 620px;
+    padding-block: 24px 36px;
+  }
+  .booking-title {
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .booking h1 {
+    font-size: 28px;
+  }
+  .booking-title ol,
+  .courses,
+  #slots {
+    gap: 7px;
+  }
+  .booking-title li {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .booking-title li:not(:last-child)::after {
+    width: 10px;
+    margin-left: 3px;
+  }
+  .courses button {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.35;
+    padding: 6px 6px 10px;
+  }
+  .courses img {
+    width: 100%;
+    height: clamp(48px, 14vw, 84px);
+  }
+  .courses span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .courses small {
+    font-size: 12px;
+  }
+  .picker {
+    grid-template-columns: 1fr;
+    margin-top: 14px;
+  }
+  .times {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    gap: 14px;
+  }
+  .calendar,
+  .times {
+    padding: 16px clamp(10px, 4vw, 24px);
+  }
+  .booking h2 {
+    font-size: 18px;
+  }
+  .calendar .row,
+  .months {
+    gap: 4px;
+  }
+  .months button {
+    width: 34px;
+    height: 34px;
+  }
+  #month {
+    font-size: 15px;
+  }
+  .week {
+    margin: 12px 0 6px;
+  }
+  .selection {
+    padding: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .booking form > .row:last-child {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .notice {
+    font-size: 13px;
+  }
 }
 footer {
   border-top: 1px solid var(--line);
@@ -772,50 +1096,218 @@ function center() {
     ])}
     ${link("classes", "체험 프로그램 보기")}</div></section>`;
 }
+// 시연용 회차. 실제 운영 시 프로그램별 예약 가능 일정으로 교체합니다.
+const sessions = ["10:00", "13:00", "15:00"];
+const seoulDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" });
+const weekdays = "일월화수목금토";
+const available = (day, time, now = Date.now()) =>
+  Date.parse(`${day}T${time}:00+09:00`) > now;
+const openDay = (day, now) => sessions.some((time) => available(day, time, now));
+const dayLabel = (day) => {
+  const date = new Date(day);
+  return `${date.getUTCMonth() + 1}월 ${date.getUTCDate()}일 (${weekdays[date.getUTCDay()]})`;
+};
 function booking(index) {
-  const date = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Seoul",
-  }).format(new Date());
-  main.innerHTML =
-    head(
-      "체험 예약",
-      "프로그램과 희망 일정을 선택해 주세요.",
-      "classes",
-      "체험 안내",
-    ) +
-    `
-    <section class="wrap"><div class="form"><div class="notice">시연용 화면입니다. 예시 정보만 입력해 주세요. 입력 내용은 저장되거나 센터로 전송되지 않습니다.</div>
-    <form autocomplete="off"><div class="fields">
-      <label class="full">프로그램<select name="course">${classes.map((c, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${c.name} · 1인 ${money(c.price)}</option>`).join("")}</select></label>
-      <label>희망 날짜<input type="date" name="day" required min="${date}"></label>
-      <label>희망 시간<select name="slot"><option>10:00</option><option>13:00</option><option>15:00</option></select></label>
-      <label>예약 유형<select name="group"><option>개인 · 가족</option><option>단체</option></select></label>
-      <label>참여 인원<input name="count" type="number" min="1" max="99" value="1" required></label>
-      <label>예약자 이름<input name="visitor" maxlength="30" pattern=".*[^ ].*" required placeholder="홍길동"></label>
-      <label>휴대전화<input type="tel" name="phone" required pattern="010-?[0-9]{4}-?[0-9]{4}" placeholder="010-0000-0000" title="010으로 시작하는 휴대전화 번호를 입력하세요"></label>
-      <label class="full">요청 사항 (선택)<textarea name="note" rows="3" maxlength="300" placeholder="단체명이나 참여 연령 등"></textarea></label>
-    </div><div class="row"><strong id="cost" aria-live="polite"></strong><button class="btn">입력 내용 확인</button></div></form>
-    <div id="review" hidden><h2 tabindex="-1">예약 내용 확인</h2><dl></dl><div class="row"><button>수정하기</button>${link("home", "시연 종료")}</div></div></div></section>`;
-  const form = $("form"),
-    review = $("#review");
+  main.innerHTML = `
+    <div class="booking wrap">
+      <div class="booking-title row">
+        <h1 tabindex="-1">체험 예약</h1>
+        <ol aria-label="예약 단계">
+          <li>일정 선택</li><li>예약자 정보</li><li>예약 확인</li>
+        </ol>
+      </div>
+      <div id="schedule">
+        <div class="courses" role="group" aria-label="체험 프로그램">
+          ${classes.map((c, i) => `
+            <button data-course="${i}" aria-pressed="${index === i}">
+              ${photo(c.image, "")}
+              <span>${c.name}<small>${c.time}분 · 1인 ${money(c.price)}</small></span>
+            </button>`).join("")}
+        </div>
+        <div class="picker">
+          <div class="calendar">
+            <div class="row">
+              <h2>날짜 선택</h2>
+              <div class="months">
+                <button id="prev-month" aria-label="이전 달"></button>
+                <strong id="month" aria-live="polite"></strong>
+                <button id="next-month" aria-label="다음 달"></button>
+              </div>
+            </div>
+            <div class="week" aria-hidden="true">${[...weekdays].map((d) => `<span>${d}</span>`).join("")}</div>
+            <div id="days" role="group" aria-labelledby="month"></div>
+          </div>
+          <div class="times">
+            <div class="row"><h2>시간 선택</h2><strong id="chosen-day" aria-live="polite"></strong></div>
+            <div id="slots" role="group" aria-label="체험 시작 시간"></div>
+            <div class="selection" aria-live="polite">
+              <strong id="course-name"></strong>
+              <div id="when"></div>
+              <div class="row">1인 체험비<strong id="price"></strong></div>
+            </div>
+            <button class="btn" id="continue" disabled>예약자 정보 입력${arrow}</button>
+          </div>
+        </div>
+        <div class="notice"><strong>예시 일정</strong> 실제 예약은 접수되지 않으며, 입력 내용은 저장하거나 전송하지 않습니다.</div>
+      </div>
+      <div class="form">
+        <form autocomplete="off" hidden>
+          <div class="selection row"><div><strong id="chosen-course"></strong><div id="chosen-time"></div></div>
+            <button type="button" id="change-day">일정 변경</button>
+          </div>
+          <div class="notice"><strong>예약 시연</strong> 이름과 연락처는 예시로 입력해 주세요.</div>
+          <div class="fields">
+            <label>예약 유형<select name="group"><option>개인 · 가족</option><option>단체</option></select></label>
+            <label>참여 인원<input name="count" type="number" min="1" max="99" value="1" required></label>
+            <label>예약자 이름<input name="visitor" maxlength="30" pattern=".*[^ ].*" required placeholder="홍길동"></label>
+            <label>휴대전화<input type="tel" name="phone" required pattern="010-?[0-9]{4}-?[0-9]{4}" placeholder="010-0000-0000" title="010으로 시작하는 휴대전화 번호를 입력하세요"></label>
+            <label class="full">요청 사항 (선택)<textarea name="note" rows="3" maxlength="300" placeholder="단체명이나 참여 연령 등"></textarea></label>
+          </div>
+          <div class="row"><strong id="cost" aria-live="polite"></strong><button class="btn">예약 내용 확인${arrow}</button></div>
+        </form>
+        <div id="review" hidden><h2>예약 내용 확인</h2><dl></dl><div class="row"><button>수정하기</button>${link("home", "시연 종료")}</div></div>
+      </div>
+    </div>`;
+  const form = $(".booking form");
+  const steps = [$("#schedule"), form, $("#review")];
+  let day = "";
+  let slot = "";
   const total = () =>
-    money(
-      classes[form.elements.course.value].price *
-        Number(form.elements.count.value),
-    );
+    money(classes[index].price * Number(form.elements.count.value));
+
+  function showStep(step) {
+    steps.forEach((panel, i) => (panel.hidden = i !== step));
+    document.querySelectorAll(".booking-title li").forEach((item, i) => {
+      if (i === step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    $(".booking h1").focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  function updateSelection() {
+    const course = classes[index];
+    $("#course-name").textContent = `${course.name} · ${course.time}분`;
+    $("#price").textContent = money(course.price);
+    $("#continue").disabled = !slot;
+    if (!slot) {
+      $("#when").textContent = "시작 시간을 선택해 주세요.";
+      return;
+    }
+    const [hours, minutes] = slot.split(":").map(Number);
+    const end = hours * 60 + minutes + course.time;
+    const range = `${slot} – ${Math.floor(end / 60)}:${String(end % 60).padStart(2, "0")}`;
+    const schedule = `${dayLabel(day)} ${range}`;
+    $("#when").textContent = schedule;
+    $("#chosen-course").textContent = course.name;
+    $("#chosen-time").textContent = `${day.slice(0, 4)}년 ${schedule}`;
+  }
+
+  function selectDay(value) {
+    day = value;
+    slot = "";
+    for (const b of $("#days").children) {
+      b.setAttribute("aria-pressed", b.dataset.day === day);
+      b.tabIndex = b.dataset.day === day ? 0 : -1;
+    }
+    $("#chosen-day").textContent = dayLabel(day);
+    $("#slots").innerHTML = sessions.map((time) => {
+      const open = available(day, time);
+      return `<button data-time="${time}" aria-pressed="false" ${open ? "" : "disabled"}>
+        ${time}<small>${open ? "예약 가능" : "마감"}</small></button>`;
+    }).join("");
+    updateSelection();
+  }
+
+  // ISO 날짜와 UTC 달력 연산을 사용해 방문자의 기기 시간대와 분리합니다.
+  function calendar(offset = 0) {
+    const now = Date.now();
+    const today = seoulDate.format(now);
+    const earliest = openDay(today, now) ? today : seoulDate.format(now + 86400000);
+    const cursor = new Date(day || earliest);
+    cursor.setUTCMonth(cursor.getUTCMonth() + offset, 1);
+    const first = new Date(Math.max(cursor.getTime(), Date.parse(earliest)));
+    first.setUTCDate(1);
+    const year = first.getUTCFullYear();
+    const month = first.getUTCMonth() + 1;
+    const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const prefix = first.toISOString().slice(0, 7);
+    $("#month").textContent = `${year}년 ${month}월`;
+    $("#prev-month").disabled = prefix === earliest.slice(0, 7);
+    $("#days").innerHTML = Array.from({ length }, (_, i) => {
+      const value = `${prefix}-${String(i + 1).padStart(2, "0")}`;
+      const open = openDay(value, now);
+      return `<button data-day="${value}" aria-label="${dayLabel(value)}"
+        ${open ? "" : "disabled"} ${value === today ? 'aria-current="date"' : ""}>${i + 1}</button>`;
+    }).join("");
+    $("#days").firstElementChild.style.gridColumnStart = first.getUTCDay() + 1;
+    selectDay($("#days button:enabled").dataset.day);
+  }
+
+  function checkTime() {
+    if (slot && available(day, slot)) return true;
+    calendar();
+    showStep(0);
+    $("#when").textContent = "선택한 회차가 마감되었습니다. 다시 선택해 주세요.";
+    return false;
+  }
+  $(".courses").onclick = (e) => {
+    const button = e.target.closest("[data-course]");
+    if (!button || index === Number(button.dataset.course)) return;
+    index = Number(button.dataset.course);
+    for (const b of $(".courses").children)
+      b.setAttribute("aria-pressed", b === button);
+    selectDay(day);
+  };
+  $("#prev-month").onclick = () => calendar(-1);
+  $("#next-month").onclick = () => calendar(1);
+  $("#days").onkeydown = (e) => {
+    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const target = $("#days").children[Number(e.target.textContent) - 1 + delta];
+    if (target && !target.disabled) {
+      selectDay(target.dataset.day);
+      target.focus();
+    }
+  };
+  $("#days").onclick = (e) => {
+    const value = e.target.dataset.day;
+    if (!value) return;
+    if (value !== day) selectDay(value);
+    if (matchMedia("(max-width: 840px)").matches)
+      $(".times").scrollIntoView({ block: "nearest" });
+  };
+  $("#slots").onclick = (e) => {
+    const button = e.target.closest("[data-time]");
+    if (!button) return;
+    slot = button.dataset.time;
+    if (!checkTime()) return;
+    for (const b of document.querySelectorAll("#slots button:enabled")) {
+      b.setAttribute("aria-pressed", b === button);
+      b.querySelector("small").textContent = b === button ? "선택됨" : "예약 가능";
+    }
+    updateSelection();
+  };
+  $("#continue").onclick = () => {
+    if (!checkTime()) return;
+    form.oninput();
+    showStep(1);
+  };
+  $("#change-day").onclick = () => showStep(0);
   form.oninput = () =>
     ($("#cost").textContent = form.elements.count.validity.valid
       ? "예상 금액 " + total()
       : "인원 확인 필요");
-  form.oninput();
   form.onsubmit = (e) => {
     e.preventDefault();
+    if (!checkTime()) return;
     const f = Object.fromEntries(new FormData(form));
     const dl = $("#review dl");
     dl.replaceChildren();
     for (const [k, v] of Object.entries({
-      체험: classes[f.course].name,
-      "희망 일정": f.day + " " + f.slot,
+      체험: classes[index].name,
+      "희망 일정": $("#chosen-time").textContent,
       참여: f.group + " " + f.count + "명",
       예약자: f.visitor,
       휴대전화: f.phone,
@@ -829,16 +1321,11 @@ function booking(index) {
       dd.textContent = v;
       dl.append(dt, dd);
     }
-    form.hidden = true;
-    review.hidden = false;
-    $("#review h2").focus();
-    $(".notice").scrollIntoView();
+    showStep(2);
   };
-  $("#review button").onclick = () => {
-    review.hidden = true;
-    form.hidden = false;
-    form.elements.course.focus();
-  };
+  $("#review button").onclick = () => showStep(1);
+  calendar();
+  showStep(0);
 }
 function menu(open) {
   $("nav").classList.toggle("open", open);
