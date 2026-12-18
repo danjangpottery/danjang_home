@@ -224,45 +224,47 @@ function booking(index) {
       <div class="booking-title row">
         <h1 tabindex="-1">체험 예약</h1>
         <ol aria-label="예약 단계">
-          <li>일정 선택</li><li>예약자 정보</li><li>예약 확인</li>
+          <li>일정 선택</li><li>예약자 정보</li><li>내용 확인</li>
         </ol>
       </div>
       <div id="schedule">
-        <div class="courses" role="group" aria-label="체험 프로그램">
-          ${classes.map((c, i) => `
-            <button data-course="${i}" aria-pressed="${index === i}">
-              ${photo(c.image, "")}
-              <span>${c.name}<small>${c.time}분 · 1인 ${money(c.price)}</small></span>
-            </button>`).join("")}
-        </div>
         <div class="picker">
           <div class="calendar">
-            <div class="row">
-              <h2>날짜 선택</h2>
-              <div class="months">
-                <button id="prev-month" aria-label="이전 달"></button>
-                <strong id="month" aria-live="polite"></strong>
-                <button id="next-month" aria-label="다음 달"></button>
-              </div>
+            <div class="months">
+              <button id="prev-month" aria-label="이전 달"></button>
+              <h2 id="month" aria-live="polite"></h2>
+              <button id="next-month" aria-label="다음 달"></button>
             </div>
             <div class="week" aria-hidden="true">${[...weekdays].map((d) => `<span>${d}</span>`).join("")}</div>
             <div id="days" role="group" aria-labelledby="month"></div>
           </div>
-          <div class="times">
-            <div class="row"><h2>시간 선택</h2><strong id="chosen-day" aria-live="polite"></strong></div>
+          <div class="times" hidden>
+            <h2>시간<span> 선택</span></h2>
             <div id="slots" role="group" aria-label="체험 시작 시간"></div>
-            <div class="selection" aria-live="polite">
+          </div>
+          <div class="courses" role="group" aria-label="체험 프로그램과 1인 요금" hidden>
+            ${classes.map((c, i) => `
+              <button data-course="${i}" aria-pressed="${index === i}">
+                ${photo(c.image, "")}
+                <span>${c.name}<small><span>${c.time}분 · 1인 </span>${money(c.price)}</small></span>
+              </button>`).join("")}
+          </div>
+        </div>
+        <p id="booking-hint" role="status"></p>
+        <div class="booking-actions" hidden>
+          <div class="selection" aria-live="polite">
+            <div>
               <strong id="course-name"></strong>
               <div id="when"></div>
-              <div class="row">1인 체험비<strong id="price"></strong></div>
             </div>
-            <button class="btn" id="continue" disabled>예약자 정보 입력${arrow}</button>
+            <div class="price">1인 <strong id="price"></strong></div>
           </div>
+          <button class="btn" id="continue">다음${arrow}</button>
         </div>
       </div>
       <div class="form">
         <form autocomplete="off" hidden>
-          <div class="selection row"><div><strong id="chosen-course"></strong><div id="chosen-time"></div></div>
+          <div class="chosen row"><div><strong id="chosen-course"></strong><div id="chosen-time"></div></div>
             <button type="button" id="change-day">일정 변경</button>
           </div>
           <div class="fields">
@@ -270,15 +272,16 @@ function booking(index) {
             <label>참여 인원<input name="count" type="number" min="1" max="99" value="1" required></label>
             <label>예약자 이름<input name="visitor" maxlength="30" pattern=".*[^ ].*" required placeholder="홍길동"></label>
             <label>휴대전화<input type="tel" name="phone" required pattern="010-?[0-9]{4}-?[0-9]{4}" placeholder="010-0000-0000" title="010으로 시작하는 휴대전화 번호를 입력하세요"></label>
-            <label class="full">요청 사항 (선택)<textarea name="note" rows="3" maxlength="300" placeholder="단체명이나 참여 연령 등"></textarea></label>
+            <label class="full">요청 사항 (선택)<textarea name="note" rows="2" maxlength="300" placeholder="단체명이나 참여 연령 등"></textarea></label>
           </div>
-          <div class="row"><strong id="cost" aria-live="polite"></strong><button class="btn">예약 내용 확인${arrow}</button></div>
+          <div class="booking-actions"><strong id="cost" aria-live="polite"></strong><button class="btn">내용 확인${arrow}</button></div>
         </form>
         <div id="review" hidden><h2>예약 내용 확인</h2><dl></dl><div class="row"><button>수정하기</button>${link("home", "홈으로")}</div></div>
       </div>
     </div>`;
   const form = $(".booking form");
   const steps = [$("#schedule"), form, $("#review")];
+  let visibleMonth = "";
   let day = "";
   let slot = "";
   const total = () =>
@@ -294,36 +297,44 @@ function booking(index) {
     window.scrollTo(0, 0);
   }
 
+  function endTime(time) {
+    const [hours, minutes] = time.split(":").map(Number);
+    const end = hours * 60 + minutes + classes[index].time;
+    return `${Math.floor(end / 60)}:${String(end % 60).padStart(2, "0")}`;
+  }
+
   function updateSelection() {
-    const course = classes[index];
-    $("#course-name").textContent = `${course.name} · ${course.time}분`;
-    $("#price").textContent = money(course.price);
-    $("#continue").disabled = !slot;
+    $(".times").hidden = !day;
+    $(".courses").hidden = !slot;
+    $("#schedule .booking-actions").hidden = !slot;
+    $("#booking-hint").hidden = Boolean(slot);
     if (!slot) {
-      $("#when").textContent = "시작 시간을 선택해 주세요.";
+      $("#booking-hint").textContent = day
+        ? `${dayLabel(day)} · 시작 시간을 선택해 주세요.`
+        : "달력에서 체험 날짜를 선택해 주세요.";
       return;
     }
-    const [hours, minutes] = slot.split(":").map(Number);
-    const end = hours * 60 + minutes + course.time;
-    const range = `${slot} – ${Math.floor(end / 60)}:${String(end % 60).padStart(2, "0")}`;
-    const schedule = `${dayLabel(day)} ${range}`;
-    $("#when").textContent = schedule;
+    const course = classes[index];
+    const schedule = `${dayLabel(day)} ${slot} – ${endTime(slot)}`;
+    $("#course-name").textContent = course.name;
     $("#chosen-course").textContent = course.name;
+    $("#price").textContent = money(course.price);
+    $("#when").textContent = schedule;
     $("#chosen-time").textContent = `${day.slice(0, 4)}년 ${schedule}`;
   }
 
   function selectDay(value) {
     day = value;
     slot = "";
+    const focusDay = day || $("#days button:enabled").dataset.day;
     for (const b of $("#days").children) {
       b.setAttribute("aria-pressed", b.dataset.day === day);
-      b.tabIndex = b.dataset.day === day ? 0 : -1;
+      b.tabIndex = b.dataset.day === focusDay ? 0 : -1;
     }
-    $("#chosen-day").textContent = dayLabel(day);
-    $("#slots").innerHTML = sessions.map((time) => {
+    $("#slots").innerHTML = !day ? "" : sessions.map((time) => {
       const open = available(day, time);
       return `<button data-time="${time}" aria-pressed="false" ${open ? "" : "disabled"}>
-        ${time}<small>${open ? "예약 가능" : "마감"}</small></button>`;
+        ${time}${open ? "" : "<small>마감</small>"}</button>`;
     }).join("");
     updateSelection();
   }
@@ -333,7 +344,7 @@ function booking(index) {
     const now = Date.now();
     const today = seoulDate.format(now);
     const earliest = openDay(today, now) ? today : seoulDate.format(now + 86400000);
-    const cursor = new Date(day || earliest);
+    const cursor = new Date(visibleMonth || earliest);
     cursor.setUTCMonth(cursor.getUTCMonth() + offset, 1);
     const first = new Date(Math.max(cursor.getTime(), Date.parse(earliest)));
     first.setUTCDate(1);
@@ -341,6 +352,7 @@ function booking(index) {
     const month = first.getUTCMonth() + 1;
     const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const prefix = first.toISOString().slice(0, 7);
+    visibleMonth = `${prefix}-01`;
     $("#month").textContent = `${year}년 ${month}월`;
     $("#prev-month").disabled = prefix === earliest.slice(0, 7);
     $("#days").innerHTML = Array.from({ length }, (_, i) => {
@@ -350,23 +362,23 @@ function booking(index) {
         ${open ? "" : "disabled"} ${value === today ? 'aria-current="date"' : ""}>${i + 1}</button>`;
     }).join("");
     $("#days").firstElementChild.style.gridColumnStart = first.getUTCDay() + 1;
-    selectDay($("#days button:enabled").dataset.day);
+    selectDay("");
   }
 
   function checkTime() {
     if (slot && available(day, slot)) return true;
     calendar();
     showStep(0);
-    $("#when").textContent = "선택한 회차가 마감되었습니다. 다시 선택해 주세요.";
+    $("#booking-hint").textContent = "선택한 회차가 마감되었습니다. 날짜를 다시 선택해 주세요.";
     return false;
   }
   $(".courses").onclick = (e) => {
     const button = e.target.closest("[data-course]");
-    if (!button || index === Number(button.dataset.course)) return;
+    if (!button || !checkTime()) return;
     index = Number(button.dataset.course);
     for (const b of $(".courses").children)
       b.setAttribute("aria-pressed", b === button);
-    selectDay(day);
+    updateSelection();
   };
   $("#prev-month").onclick = () => calendar(-1);
   $("#next-month").onclick = () => calendar(1);
@@ -384,18 +396,14 @@ function booking(index) {
     const value = e.target.dataset.day;
     if (!value) return;
     if (value !== day) selectDay(value);
-    if (matchMedia("(max-width: 840px)").matches)
-      $(".times").scrollIntoView({ block: "nearest" });
   };
   $("#slots").onclick = (e) => {
     const button = e.target.closest("[data-time]");
     if (!button) return;
     slot = button.dataset.time;
     if (!checkTime()) return;
-    for (const b of document.querySelectorAll("#slots button:enabled")) {
+    for (const b of document.querySelectorAll("#slots button:enabled"))
       b.setAttribute("aria-pressed", b === button);
-      b.querySelector("small").textContent = b === button ? "선택됨" : "예약 가능";
-    }
     updateSelection();
   };
   $("#continue").onclick = () => {
