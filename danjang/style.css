@@ -164,6 +164,12 @@ p {
 .hero {
   position: relative;
   background: #f5f8ef;
+  touch-action: pan-y pinch-zoom;
+}
+@media (min-width: 801px) {
+  .hero .wrap {
+    width: min(1200px, 88%, calc(100% - 136px));
+  }
 }
 .hero-media {
   position: absolute;
@@ -180,6 +186,8 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 .copy {
   display: grid;
@@ -255,12 +263,21 @@ mark {
 }
 .controls {
   position: absolute;
-  right: clamp(14px, 3vw, 42px);
-  bottom: clamp(12px, 2.4vw, 32px);
-  background: rgb(19 25 16 / 68%);
-  color: white;
-  border-radius: 30px;
-  backdrop-filter: blur(8px);
+  top: 50%;
+  transform: translateY(-50%);
+  inset-inline: clamp(12px, 1.5vw, 36px);
+  justify-content: space-between;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.hero:hover .controls,
+.hero:has(:focus-visible) .controls {
+  opacity: 1;
+}
+.hero:hover .controls button,
+.controls button:focus-visible {
+  pointer-events: auto;
 }
 .controls button {
   width: 44px;
@@ -269,11 +286,13 @@ mark {
   padding: 0;
   display: grid;
   place-items: center;
-  background: transparent;
+  background: rgb(19 25 16 / 56%);
+  color: white;
   border: none;
+  backdrop-filter: blur(6px);
 }
 .controls button:hover {
-  background: #ffffff30;
+  background: rgb(19 25 16 / 78%);
 }
 .controls button:focus-visible {
   outline: 2px solid white;
@@ -281,11 +300,8 @@ mark {
 }
 .controls button::before {
   content: "";
-}
-.controls .prev::before,
-.controls .next::before {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: translateX(-2px) rotate(-45deg);
@@ -293,18 +309,24 @@ mark {
 .controls .prev::before {
   transform: translateX(2px) rotate(135deg);
 }
-.playback::before {
-  width: 6px;
-  height: 14px;
-  border-inline: 3px solid;
+@media (max-width: 800px), (hover: none) {
+  .controls {
+    display: none;
+  }
+  .hero-media .photo {
+    opacity: 1;
+    transform: translateX(calc(var(--offset) + var(--drag, 0px)));
+    transition: none;
+  }
+  .hero-media:not(.dragging) .photo.moving {
+    transition: transform 0.32s ease-out;
+  }
 }
-.playback.paused::before {
-  width: 0;
-  height: 0;
-  border: 8px solid transparent;
-  border-right: 0;
-  border-left: 12px solid currentColor;
-  margin-left: 3px;
+@media (prefers-reduced-motion: reduce) {
+  .controls,
+  .hero-media:not(.dragging) .photo.moving {
+    transition: none;
+  }
 }
 section.wrap,
 .pad {

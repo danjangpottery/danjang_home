@@ -138,72 +138,95 @@ function home() {
     </div></div>
     <div class="hero-media">
       ${slides.map(([image]) => photo(...image)).join("")}
-      <div class="controls">
-        <button class="prev" aria-label="이전 슬라이드"></button>
-        <button class="playback" aria-label="자동 재생 일시정지"></button>
-        <button class="next" aria-label="다음 슬라이드"></button>
-      </div>
+    </div>
+    <div class="controls">
+      <button class="prev" aria-label="이전 슬라이드"></button>
+      <button class="next" aria-label="다음 슬라이드"></button>
     </div>
     </div>
     <section class="wrap"><div class="row"><h2>체험 프로그램</h2>${link("classes", "전체 보기", "more")}</div>${cards("classes")}</section>
     <div class="tint"><section class="wrap"><div class="row"><h2>작가와 작품</h2>${link("artists", "전체 보기", "more")}</div>${cards("artists")}</section></div>
     <section class="wrap feature">${photo(3, "도예 체험실")}<div><h2>단장마을 도예체험센터</h2><p>밀양 단장면에서 도예가의 작품을 만나고 직접 흙을 빚어 보세요.</p>${link("center", "센터 소개", "more")}</div></section>`;
+  const hero = $(".hero");
   const copy = $(".copy");
-  const images = document.querySelectorAll(".hero-media img");
-  const playback = $(".playback");
+  const media = $(".hero-media");
+  const images = media.querySelectorAll("img");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = motion.matches;
   let hovering = false;
+  let drag = null;
   let pos = 0;
   let timer;
 
   function schedule() {
     clearTimeout(timer);
-    if (paused || hovering || document.hidden || copy.contains(document.activeElement)) return;
-    timer = setTimeout(() => move(1), 5000);
+    const stopped =
+      motion.matches || hovering || drag || document.hidden ||
+      hero.querySelector(":focus-visible");
+    copy.setAttribute("aria-live", stopped ? "polite" : "off");
+    if (!stopped) timer = setTimeout(() => move(1), 5000);
   }
   function move(delta) {
+    const previous = pos;
     pos = (pos + delta + slides.length) % slides.length;
     images.forEach((image, i) => {
       image.inert = i !== pos;
       copy.children[i].inert = i !== pos;
+      // 순환할 때 화면 밖의 사진은 반대편으로 즉시 옮깁니다.
+      const offset = (i - pos + slides.length) % slides.length;
+      const side = offset === slides.length - 1 ? -1 : offset;
+      image.style.setProperty("--offset", `${side * 100}%`);
+      image.classList.toggle("moving", !delta || i === pos || i === previous);
     });
-    schedule();
-  }
-  function setPaused(value) {
-    paused = value;
-    playback.classList.toggle("paused", paused);
-    playback.setAttribute(
-      "aria-label",
-      paused ? "자동 재생 시작" : "자동 재생 일시정지",
-    );
-    copy.setAttribute("aria-live", paused ? "polite" : "off");
     schedule();
   }
   $(".prev").onclick = () => move(-1);
   $(".next").onclick = () => move(1);
-  playback.onclick = () => setPaused(!paused);
-  copy.onfocusin = () => clearTimeout(timer);
-  copy.onfocusout = schedule;
-  copy.onpointerenter = (event) => {
-    hovering = event.pointerType === "mouse";
+  hero.onfocusin = hero.onfocusout = schedule;
+  hero.onpointerenter = hero.onpointerleave = (event) => {
+    if (event.pointerType !== "mouse") return;
+    hovering = event.type === "pointerenter";
     schedule();
   };
-  copy.onpointerleave = () => {
-    hovering = false;
+  hero.onpointerdown = (event) => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest("a, button"))
+      return;
+    if (event.pointerType === "mouse") {
+      if (window.innerWidth > 800) return;
+      hero.setPointerCapture(event.pointerId);
+    }
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
     schedule();
   };
-  const motionChanged = () => setPaused(motion.matches);
+  hero.onpointermove = (event) => {
+    if (event.pointerId !== drag?.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!media.classList.contains("dragging") && Math.abs(dx) < Math.max(6, Math.abs(dy)))
+      return;
+    const limit = media.clientWidth;
+    media.classList.add("dragging");
+    media.style.setProperty("--drag", `${Math.max(-limit, Math.min(limit, dx))}px`);
+  };
+  hero.onpointerup = hero.onpointercancel = hero.onlostpointercapture = (event) => {
+    if (event.pointerId !== drag?.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    const swipe =
+      event.type === "pointerup" && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy);
+    drag = null;
+    media.classList.remove("dragging");
+    media.style.removeProperty("--drag");
+    move(swipe ? -Math.sign(dx) : 0);
+  };
   document.addEventListener("visibilitychange", schedule);
-  motion.addEventListener("change", motionChanged);
+  motion.addEventListener("change", schedule);
   disposeCarousel = () => {
-    copy.onfocusout = null;
+    hero.onfocusout = null;
     clearTimeout(timer);
     document.removeEventListener("visibilitychange", schedule);
-    motion.removeEventListener("change", motionChanged);
+    motion.removeEventListener("change", schedule);
   };
   move(0);
-  setPaused(paused);
 }
 function program(c, i) {
   main.innerHTML =
