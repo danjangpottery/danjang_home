@@ -1362,3 +1362,157 @@ footer p {
     transition: none;
   }
 }
+.contact-link {
+  color: #31661c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.booking-contact,
+.form-note {
+  font-size: 15px;
+  margin: 20px 0 0;
+  color: #515d4d;
+}
+.booking-contact {
+  text-align: center;
+}
+.policy {
+  max-width: 760px;
+  padding-block: 36px 64px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.policy h2 {
+  margin: 30px 0 10px;
+  font-size: 22px;
+}
+.policy p {
+  margin-block: 12px;
+}
+.policy .btn {
+  margin-top: 24px;
+}
+#review h2,
+#receipt h2 {
+  font-size: clamp(21px, 4.5vw, 30px);
+}
+#review dl {
+  margin: 16px 0 20px;
+}
+#review dd {
+  white-space: pre-wrap;
+}
+#review .notice {
+  white-space: normal;
+  line-height: 1.7;
+  padding: 16px 18px;
+}
+#review .notice h3 {
+  font-size: 16px;
+  margin: 0 0 5px;
+}
+#review .notice p {
+  margin: 6px 0;
+  white-space: pre-line;
+}
+#note-privacy p {
+  margin: 5px 0 8px;
+  color: #475343;
+  font-size: 14px;
+}
+#review .consent {
+  align-items: flex-start;
+  line-height: 1.6;
+  padding-block: 6px;
+}
+.consent input {
+  margin-top: 2px;
+}
+#challenge {
+  margin: 12px 0;
+  min-height: 65px;
+  max-width: 100%;
+}
+#apply-error {
+  margin: 6px 0;
+}
+#verify-again {
+  margin: 10px 0;
+}
+#apply[aria-busy] {
+  cursor: progress;
+}
+#review .row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#receipt {
+  max-width: 660px;
+  margin-inline: auto;
+  padding-top: 0;
+}
+#receipt h2 {
+  margin: 0 0 12px;
+}
+#receipt p {
+  margin: 6px 0;
+}
+.ticket {
+  margin: 22px 0 6px;
+  background: var(--pale);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  border-radius: 16px;
+  flex-wrap: wrap;
+}
+.ticket b {
+  user-select: all;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+#copy-number {
+  margin-left: auto;
+  font-size: 14px;
+  min-height: 42px;
+}
+#copy-feedback {
+  color: var(--accent);
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .form-note {
+    font-size: 14px;
+  }
+  .ticket {
+    display: grid;
+    padding: 14px;
+    grid-template-columns: 1fr auto;
+    gap: 0 6px;
+  }
+  .ticket span {
+    grid-column: 1;
+    font-size: 14px;
+  }
+  .ticket b {
+    font-size: clamp(15px, 4.7vw, 20px);
+    grid-column: 1;
+  }
+  #copy-number {
+    grid-row: 1/3;
+    grid-column: 2;
+    padding-inline: 10px;
+  }
+  #receipt dl {
+    grid-template-columns: 76px 1fr;
+  }
+  #review .row button {
+    font-size: 16px;
+    padding-inline: 16px;
+  }
+  #review .notice {
+    padding: 12px;
+  }
+}

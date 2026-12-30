@@ -439,6 +439,36 @@ function profile(a) {
       )
       .join("")}</div></section>`;
 }
+function contactLink() {
+  const value = site.content.center.contact.trim();
+  if (/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value))
+    return `<a class="contact-link" href="mailto:${value}">${value}</a>`;
+  if (/^0[0-9 -]{8,14}$/.test(value))
+    return `<a class="contact-link" href="tel:${value.replace(/\D/g, "")}">${value}</a>`;
+  return escapeText(value);
+}
+function privacy() {
+  main.innerHTML =
+    head("개인정보 처리방침", "온라인 체험 예약 · 2026년 12월 30일 시행") +
+    `<article class="wrap policy">
+    <p>${centerInfo.name}는 체험 예약 접수와 일정 관리, 승인·거절 및 변경 안내에 필요한 정보만 사용합니다.</p>
+    <h2>수집 항목과 이용 목적</h2>
+    <p>예약자가 입력한 이름, 휴대전화 번호, 예약 유형, 인원, 체험 프로그램과 희망 일시를 예약 확인 및 연락에 사용합니다. 접수 시각, 예약번호, 처리 상태와 동의한 안내문 버전도 기록합니다.</p>
+    <p>별도 동의한 경우에만 요청 사항을 받아 체험 준비와 응대에 사용합니다. 요청 사항은 입력하지 않아도 신청할 수 있습니다. 민감한 정보나 다른 사람의 개인정보는 적지 마세요.</p>
+    <p>만 14세 미만 어린이의 체험은 보호자가 본인 정보로 신청해 주세요. 필수 정보 수집에 동의하지 않으면 온라인 접수를 이용할 수 없습니다.</p>
+    <h2>보관과 파기</h2>
+    <p>체험 종료 후 30일 동안 보관합니다. 취소·거절 건은 해당 처리 후 30일 동안 보관합니다. 기한이 지나면 운영 데이터에서 이름과 전화번호, 요청 사항, 상담 메모를 지우고 체험별 인원과 금액 등 집계에 필요한 기록을 남깁니다. 재해 복구용 백업은 제공업체의 보존 주기에 따라 만료됩니다.</p>
+    <h2>예약 처리와 보안</h2>
+    <p>홈페이지 파일은 GitHub Pages에서 제공합니다. 입력한 예약 정보는 브라우저에서 Cloudflare의 예약 서버로 직접 전송되며 GitHub 저장소에 기록하지 않습니다.</p>
+    <p>Cloudflare, Inc.에 예약 처리와 보관, 자동 신청 방지를 위탁합니다. 전송 시 암호화된 연결을 이용하며 데이터베이스는 아시아·태평양 지역에서 운영됩니다. 서비스 이용 중 국외에서 처리될 수 있습니다. 보안 확인 과정에서 IP 주소와 브라우저 신호 등이 처리될 수 있습니다. <a class="contact-link" href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Cloudflare 보안 확인 안내</a></p>
+    <p>인증된 관리자만 예약자 정보를 조회하며 목록에서는 연락처를 가립니다. 브라우저에는 공개된 체험 안내 자료를 저장하며, 예약자 정보는 별도로 저장하지 않습니다.</p>
+    <h2>문의 및 권리 행사</h2>
+    <p>열람, 정정, 삭제, 동의 철회 또는 처리 정지를 원하면 센터 예약 담당자에게 문의하세요. 본인 확인 후 처리합니다.</p>
+    <p>${centerInfo.name} 예약 담당자<br>${contactLink()}</p>
+    ${link("book", "체험 일정 보기")}
+  </article>`;
+}
+
 function center() {
   main.innerHTML =
     head("센터 소개") +
@@ -447,7 +477,7 @@ function center() {
     ${facts([
       ["위치", centerInfo.address],
       ["방문 안내", centerInfo.visit],
-      ["단체 문의", centerInfo.contact],
+      ["예약·단체 문의", contactLink()],
     ])}
     ${link("classes", "체험 프로그램 보기")}</div></section>`;
 }
@@ -470,9 +500,9 @@ function booking(index) {
     <div class="booking wrap">
       <div class="booking-title row">
         <h1 tabindex="-1">체험 예약</h1>
-        ${open ? '<ol aria-label="예약 단계"><li>일정 선택</li><li>예약자 정보</li><li>내용 확인</li></ol>' : '<span class="status">온라인 접수 준비 중</span>'}
+        ${open ? '<ol aria-label="예약 단계"><li>일정 선택</li><li>예약자 정보</li><li>내용 확인</li></ol>' : '<span class="status">온라인 접수 중지</span>'}
       </div>
-      ${open ? "" : '<p class="notice">날짜와 시간을 선택해 체험 일정과 요금을 미리 확인하세요. 아직 온라인 신청은 받지 않습니다.</p>'}
+      ${open ? "" : '<p class="notice">현재 온라인 접수를 쉬고 있습니다. 일정과 체험비는 아래에서 확인할 수 있습니다.</p>'}
       <div id="schedule">
         <div class="picker">
           <div class="calendar">
@@ -511,6 +541,7 @@ function booking(index) {
           </div>
           ${open ? `<button class="btn" id="continue">다음${arrow}</button>` : link("center", "센터 안내")}
         </div>
+        <p class="booking-contact">예약·단체 문의　${contactLink()}</p>
       </div>
       ${
         open
@@ -519,24 +550,40 @@ function booking(index) {
           <div class="chosen row"><div><strong id="chosen-course"></strong><div id="chosen-time"></div></div>
             <button type="button" id="change-day">일정 변경</button>
           </div>
+          <p class="form-note">만 14세 미만의 체험은 보호자 정보로 신청해 주세요.</p>
           <div class="fields">
             <label>예약 유형<select name="group"><option>개인 · 가족</option><option>단체</option></select></label>
             <label>참여 인원<input name="count" type="number" min="1" max="99" value="1" required></label>
             <label>예약자 이름<input name="visitor" maxlength="30" pattern=".*[^ ].*" required placeholder="홍길동"></label>
             <label>휴대전화<input type="tel" name="phone" required pattern="010-?[0-9]{4}-?[0-9]{4}" placeholder="010-0000-0000" title="010으로 시작하는 휴대전화 번호를 입력하세요"></label>
-            <label class="full">요청 사항 (선택)<textarea name="note" rows="2" maxlength="300" placeholder="단체명이나 참여 연령 등"></textarea></label>
+            <label class="full">요청 사항 (선택)<textarea name="note" rows="2" maxlength="300" placeholder="체험 준비에 필요한 내용만 적어 주세요. 민감한 정보나 다른 사람의 개인정보는 적지 마세요."></textarea></label>
           </div>
           <div class="booking-actions"><strong id="cost" aria-live="polite"></strong><button class="btn">내용 확인${arrow}</button></div>
         </form>
         <div id="review" hidden><h2>예약 내용 확인</h2><dl></dl>
-          <p>신청 후 센터에서 연락을 드립니다. <strong>관리자 승인 후 예약이 확정됩니다.</strong></p>
-          <p class="notice">${escapeText(site.notice)}</p>
-          <label class="consent"><input type="checkbox" id="consent"> 개인정보 수집 및 이용에 동의합니다. (필수)</label>
+          <p class="approval-info">신청 후 <strong>관리자가 승인하면 예약이 확정됩니다.</strong> 결과는 입력하신 연락처로 안내합니다.</p>
+          <div class="notice">
+            <h3>개인정보 수집·이용 안내</h3>
+            <p>${escapeText(site.notice)}</p>
+            <p>예약 문의 및 개인정보 담당　${contactLink()}</p>
+            <a class="contact-link" href="#privacy" target="_blank" rel="noopener">개인정보 처리방침 보기 ↗</a>
+          </div>
+          <label class="consent"><input type="checkbox" id="consent"> 만 14세 이상이며 개인정보 수집·이용에 동의합니다. (필수)</label>
+          <div id="note-privacy" hidden>
+            <p>요청 사항은 체험 준비와 안내에만 사용하며 필수 정보와 같은 시점에 삭제합니다. 동의하지 않으시면 수정하기에서 요청 사항을 지우고 그대로 신청할 수 있습니다.</p>
+            <label class="consent"><input type="checkbox" id="note-consent"> 요청 사항 수집·이용에 동의합니다. (선택)</label>
+          </div>
           <div id="challenge"></div>
-          <p id="apply-error" role="alert"></p>
+          <p id="apply-error" role="status"></p>
+          <button id="verify-again" type="button" hidden>보안 확인 다시 시도</button>
           <div class="row"><button id="edit">수정하기</button><button class="btn" id="apply">예약 신청${arrow}</button></div></div>
-        <div id="receipt" hidden><h2 tabindex="-1">예약 신청 완료</h2><strong>승인 대기</strong>
-          <p>신청을 접수했습니다. 센터에서 확인 후 입력하신 연락처로 안내드립니다.</p><p>현재 승인 대기 상태이며 아직 예약이 확정되지 않았습니다.</p>${link("home", "홈으로")}</div>
+        <div id="receipt" hidden>
+          <strong>승인 대기</strong><h2 tabindex="-1">예약 신청이 접수되었습니다</h2>
+          <p>센터에서 승인 후 입력하신 연락처로 안내드립니다. 아직 예약이 확정되지 않았습니다.</p>
+          <div class="ticket"><span>예약번호</span><b id="booking-number"></b><button id="copy-number" type="button">번호 복사</button></div>
+          <p id="copy-feedback" role="status"></p><div id="booking-summary"></div>
+          <p>일정 변경이나 취소가 필요하면 예약번호와 함께 문의해 주세요.</p>
+          <p>${contactLink()}</p>${link("home", "홈으로")}</div>
       </div>`
           : ""
       }
@@ -690,9 +737,25 @@ function booking(index) {
     showStep(1);
   };
   async function reloadSchedule() {
+    const selection = { day, slot };
     try {
       const latest = await readSchedule();
-      if (!form.isConnected) return;
+      if (
+        !form.isConnected ||
+        day !== selection.day ||
+        slot !== selection.slot ||
+        $("#schedule").hidden
+      )
+        return;
+      if (
+        !latest.open ||
+        latest.policy !== site.policy ||
+        JSON.stringify(latest.content.classes) !==
+          JSON.stringify(site.content.classes)
+      ) {
+        render();
+        return;
+      }
       Object.assign(site, {
         slots: latest.slots,
         capacity: latest.capacity,
@@ -734,31 +797,84 @@ function booking(index) {
       dd.textContent = v;
       dl.append(dt, dd);
     }
+    $("#note-privacy").hidden = !f.note.trim();
+    $("#note-consent").checked = false;
+    $("#consent").checked = false;
     showStep(2);
     challenge();
   };
+  const error = $("#apply-error");
+  const retry = $("#verify-again");
   let widget,
     proof = "",
-    submitting = false;
+    submitting = false,
+    verifying = false;
+  function removeWidget() {
+    if (widget != null) window.turnstile?.remove(widget);
+    widget = undefined;
+    proof = "";
+  }
   disposeBooking = () => {
-    if (widget !== undefined) window.turnstile?.remove(widget);
+    removeWidget();
     form.reset();
   };
-  function challenge() {
-    if (widget !== undefined) return;
-    if (!window.turnstile) {
-      $("#apply-error").textContent =
-        "보안 확인을 불러올 수 없습니다. 새로고침해 주세요.";
-      return;
-    }
-    widget = window.turnstile.render("#challenge", {
-      sitekey: site.sitekey,
-      action: "booking",
-      callback: (t) => (proof = t),
-      "expired-callback": () => (proof = ""),
-    });
+  function securityError(message) {
+    proof = "";
+    if (!form.isConnected || $("#review").hidden) return;
+    error.textContent = message;
+    retry.hidden = false;
   }
-  $("#edit").onclick = () => showStep(1);
+  async function challenge() {
+    if (verifying || widget != null) return;
+    verifying = true;
+    error.textContent = "자동 신청 방지 확인 중입니다.";
+    retry.hidden = true;
+    try {
+      await loadSecurity();
+      if (!form.isConnected || $("#review").hidden) return;
+      widget = window.turnstile.render("#challenge", {
+        sitekey: site.sitekey,
+        action: "booking",
+        language: "ko",
+        size: window.matchMedia("(max-width: 355px)").matches
+          ? "compact"
+          : "flexible",
+        "response-field": false,
+        callback: (value) => {
+          proof = value;
+          if (!form.isConnected) return;
+          error.textContent = "";
+          retry.hidden = true;
+        },
+        "expired-callback": () =>
+          securityError("보안 확인 시간이 지났습니다. 다시 확인해 주세요."),
+        "timeout-callback": () =>
+          securityError("보안 확인 시간이 지났습니다. 다시 확인해 주세요."),
+        "error-callback": () => {
+          securityError(
+            "보안 확인에 실패했습니다. 네트워크를 확인하고 다시 시도해 주세요.",
+          );
+          return true;
+        },
+      });
+    } catch {
+      securityError(
+        "보안 확인을 불러오지 못했습니다. 연결을 확인한 후 다시 시도해 주세요.",
+      );
+    } finally {
+      verifying = false;
+    }
+  }
+  retry.onclick = () => {
+    if (verifying || submitting) return;
+    removeWidget();
+    challenge();
+  };
+  $("#edit").onclick = () => {
+    if (submitting) return;
+    removeWidget();
+    showStep(1);
+  };
   $("#apply").onclick = async () => {
     if (submitting || !checkTime()) return;
     const error = $("#apply-error");
@@ -767,9 +883,16 @@ function booking(index) {
       $("#consent").focus();
       return;
     }
+    if (!$("#note-privacy").hidden && !$("#note-consent").checked) {
+      error.textContent =
+        "요청 사항 수집에 동의하거나 수정하기에서 요청 사항을 지워 주세요.";
+      $("#note-consent").focus();
+      return;
+    }
     if (!proof) {
+      if (!retry.hidden) return;
       challenge();
-      error.textContent = "보안 확인을 완료해 주세요.";
+      error.textContent = "보안 확인이 완료된 뒤 신청해 주세요.";
       return;
     }
     const values = Object.fromEntries(new FormData(form)),
@@ -778,12 +901,18 @@ function booking(index) {
       edit = $("#edit");
     error.textContent = "";
     apply.disabled = edit.disabled = submitting = true;
+    apply.setAttribute("aria-busy", "true");
     try {
       const response = await request("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...values,
+          visitor: values.visitor.trim(),
+          phone: values.phone.trim(),
+          note: values.note.trim(),
+          noteConsent: $("#note-consent").checked,
+          policy: site.policy,
+          ageConfirmed: $("#consent").checked,
           party: values.group,
           count: Number(values.count),
           day,
@@ -801,14 +930,38 @@ function booking(index) {
         if (response.status === 409 && result.error?.includes("잔여 좌석")) {
           await reloadSchedule();
           if (!form.isConnected) return;
+          removeWidget();
           showStep(0);
           $("#booking-hint").textContent = result.error;
           $("#booking-hint").hidden = false;
         } else error.textContent = result.error || "접수 내역을 확인해 주세요.";
         return;
       }
+      if (
+        result.status !== "pending" ||
+        !/^[A-F0-9]{8}-[A-F0-9]{4}$/.test(result.reference)
+      )
+        throw Error();
+      $("#booking-number").textContent = result.reference;
+      $("#booking-summary").innerHTML = facts([
+        ["체험", escapeText(course.name)],
+        ["희망 일시", escapeText($("#chosen-time").textContent)],
+        ["참여 인원", Number(values.count) + "명"],
+        ["예상 금액", total()],
+      ]);
+      $("#copy-number").onclick = async () => {
+        const status = $("#copy-feedback");
+        try {
+          await navigator.clipboard.writeText(result.reference);
+          status.textContent = "예약번호를 복사했습니다.";
+        } catch {
+          status.textContent = "예약번호를 길게 눌러 복사해 주세요.";
+        }
+      };
+      removeWidget();
       form.reset();
       $("#review dl").replaceChildren();
+      $(".booking-title ol").hidden = true;
       showStep(3);
       $("#receipt h2").focus();
     } catch {
@@ -816,9 +969,10 @@ function booking(index) {
         "접수 결과를 확인할 수 없습니다. 중복 신청 전 센터에 문의해 주세요.";
     } finally {
       apply.disabled = edit.disabled = submitting = false;
+      apply.removeAttribute("aria-busy");
       if (widget !== undefined && form.isConnected) {
         proof = "";
-        window.turnstile.reset(widget);
+        if (!$("#review").hidden) window.turnstile.reset(widget);
       }
     }
   };
@@ -867,6 +1021,7 @@ function render(background = false) {
           : "작가를 선택해 작업 이야기와 작품을 만나보세요.",
       ) + `<div class="wrap pad">${cards(page)}</div>`;
   } else if (page === "center") center();
+  else if (page === "privacy") privacy();
   else if (page === "book") loadBooking(i, turn);
   else home();
   document.title =
@@ -956,6 +1111,34 @@ async function refreshContent() {
   }
 }
 
+// Load bot verification only when a visitor reaches the final review.
+let securityReady;
+function loadSecurity() {
+  if (window.turnstile?.render) return Promise.resolve();
+  if (securityReady) return securityReady;
+  securityReady = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const timer = setTimeout(fail, 15000);
+    function fail() {
+      clearTimeout(timer);
+      script.remove();
+      securityReady = undefined;
+      reject(Error());
+    }
+    script.id = "booking-security";
+    script.src =
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = () => {
+      if (!window.turnstile?.render) return fail();
+      clearTimeout(timer);
+      resolve();
+    };
+    script.onerror = fail;
+    document.head.appendChild(script);
+  });
+  return securityReady;
+}
 async function loadBooking(index, turn) {
   const courseId = classes[index]?.id;
   main.innerHTML =
@@ -966,14 +1149,6 @@ async function loadBooking(index, turn) {
     setContent(latest, true);
     site = latest;
     sessions = latest.times;
-    if (site.open && !document.querySelector("#booking-security")) {
-      const script = document.createElement("script");
-      script.id = "booking-security";
-      script.src =
-        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.async = true;
-      document.head.appendChild(script);
-    }
     const nextIndex = classes.findIndex((c) => c.id === courseId);
     if (courseId && nextIndex < 0) {
       main.innerHTML =
