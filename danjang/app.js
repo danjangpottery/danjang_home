@@ -531,6 +531,7 @@ function booking(index) {
           </div>
         </div>
         <p id="booking-hint" role="status"></p>
+        <button class="btn" id="reload-slots" type="button" hidden>잔여석 다시 확인</button>
         <div class="booking-actions" hidden>
           <div class="selection" aria-live="polite">
             <div>
@@ -574,6 +575,7 @@ function booking(index) {
             <label class="consent"><input type="checkbox" id="note-consent"> 요청 사항 수집·이용에 동의합니다. (선택)</label>
           </div>
           <div id="challenge"></div>
+          <p id="verify-status" role="status"></p>
           <p id="apply-error" role="status"></p>
           <button id="verify-again" type="button" hidden>보안 확인 다시 시도</button>
           <div class="row"><button id="edit">수정하기</button><button class="btn" id="apply">예약 신청${arrow}</button></div></div>
@@ -686,7 +688,10 @@ function booking(index) {
   function checkTime() {
     if (slot && available(day, slot)) return true;
     calendar();
-    if (open) showStep(0);
+    if (open) {
+      removeWidget();
+      showStep(0);
+    }
     $("#booking-hint").textContent =
       "선택한 회차가 마감되었습니다. 날짜를 다시 선택해 주세요.";
     return false;
@@ -736,14 +741,28 @@ function booking(index) {
     form.oninput();
     showStep(1);
   };
-  async function reloadSchedule() {
-    const selection = { day, slot };
+  let reloadId = 0;
+  async function reloadSchedule(conflict = "") {
+    const current = ++reloadId;
+    const picker = $("#schedule .picker");
+    const hint = $("#booking-hint");
+    const again = $("#reload-slots");
+    if (conflict) {
+      // A rejected request invalidates the previous count. Only show fresh seats.
+      selectDay(day);
+      picker.hidden = true;
+      again.hidden = true;
+      hint.textContent = "최신 잔여석을 확인하고 있습니다.";
+    }
+    const selection = { day, slot, visibleMonth };
     try {
       const latest = await readSchedule();
       if (
         !form.isConnected ||
+        current !== reloadId ||
         day !== selection.day ||
         slot !== selection.slot ||
+        visibleMonth !== selection.visibleMonth ||
         $("#schedule").hidden
       )
         return;
@@ -764,8 +783,14 @@ function booking(index) {
       const previous = day;
       calendar();
       if (previous && openDay(previous)) selectDay(previous);
+      picker.hidden = false;
+      if (conflict) hint.textContent = conflict;
     } catch {
-      /* Submission always rechecks seats on the server. */
+      if (!conflict || !form.isConnected || current !== reloadId) return;
+      hint.textContent =
+        "선택한 회차의 잔여석이 부족합니다. 연결을 확인하고 잔여석을 다시 불러와 주세요.";
+      again.hidden = false;
+      again.onclick = () => reloadSchedule(conflict);
     }
   }
   $("#change-day").onclick = () => {
@@ -800,10 +825,11 @@ function booking(index) {
     $("#note-privacy").hidden = !f.note.trim();
     $("#note-consent").checked = false;
     $("#consent").checked = false;
+    $("#apply-error").textContent = "";
     showStep(2);
     challenge();
   };
-  const error = $("#apply-error");
+  const verification = $("#verify-status");
   const retry = $("#verify-again");
   let widget,
     proof = "",
@@ -821,13 +847,13 @@ function booking(index) {
   function securityError(message) {
     proof = "";
     if (!form.isConnected || $("#review").hidden) return;
-    error.textContent = message;
+    verification.textContent = message;
     retry.hidden = false;
   }
   async function challenge() {
     if (verifying || widget != null) return;
     verifying = true;
-    error.textContent = "자동 신청 방지 확인 중입니다.";
+    verification.textContent = "자동 신청 방지 확인 중입니다.";
     retry.hidden = true;
     try {
       await loadSecurity();
@@ -843,7 +869,7 @@ function booking(index) {
         callback: (value) => {
           proof = value;
           if (!form.isConnected) return;
-          error.textContent = "";
+          verification.textContent = "";
           retry.hidden = true;
         },
         "expired-callback": () =>
@@ -889,17 +915,17 @@ function booking(index) {
       $("#note-consent").focus();
       return;
     }
+    error.textContent = "";
     if (!proof) {
       if (!retry.hidden) return;
       challenge();
-      error.textContent = "보안 확인이 완료된 뒤 신청해 주세요.";
+      verification.textContent = "보안 확인이 완료된 뒤 신청해 주세요.";
       return;
     }
     const values = Object.fromEntries(new FormData(form)),
       course = site.content.classes[index];
     const apply = $("#apply"),
       edit = $("#edit");
-    error.textContent = "";
     apply.disabled = edit.disabled = submitting = true;
     apply.setAttribute("aria-busy", "true");
     try {
@@ -928,12 +954,9 @@ function booking(index) {
       if (!form.isConnected) return;
       if (!response.ok) {
         if (response.status === 409 && result.error?.includes("잔여 좌석")) {
-          await reloadSchedule();
-          if (!form.isConnected) return;
           removeWidget();
           showStep(0);
-          $("#booking-hint").textContent = result.error;
-          $("#booking-hint").hidden = false;
+          await reloadSchedule(result.error);
         } else error.textContent = result.error || "접수 내역을 확인해 주세요.";
         return;
       }

@@ -1434,8 +1434,17 @@ footer p {
   min-height: 65px;
   max-width: 100%;
 }
+#verify-status,
 #apply-error {
   margin: 6px 0;
+}
+#verify-status:empty,
+#apply-error:empty {
+  display: none;
+}
+#reload-slots:not([hidden]) {
+  display: flex;
+  margin: 16px auto;
 }
 #verify-again {
   margin: 10px 0;
