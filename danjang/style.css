@@ -313,7 +313,9 @@ mark {
   height: 8px;
   border-radius: 8px;
   background: #aab8a3;
-  transition: width 0.2s, background-color 0.2s;
+  transition:
+    width 0.2s,
+    background-color 0.2s;
 }
 .dots button:hover::before,
 .dots [aria-current="true"]::before {
@@ -1047,7 +1049,9 @@ footer p {
     place-items: center;
     flex: 0 0 44px;
     height: 44px;
-    font: 24px/1 Arial, sans-serif;
+    font:
+      24px/1 Arial,
+      sans-serif;
     padding: 0;
     border: 0;
   }
@@ -1256,5 +1260,105 @@ footer p {
   }
   .card h3 {
     font-size: 17px;
+  }
+}
+.notice {
+  margin: 0 0 15px;
+  background: #f3f7ee;
+  color: #384937;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+.notice {
+  margin-block: 14px;
+  white-space: pre-wrap;
+}
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+.consent input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--dark);
+  flex: none;
+}
+#apply-error {
+  color: #a23e2b;
+}
+#review .row {
+  margin-top: 15px;
+}
+#receipt {
+  padding-block: 22px;
+}
+#receipt strong {
+  display: inline-block;
+  background: var(--pale);
+  color: var(--dark);
+  padding: 4px 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+#receipt .btn {
+  margin-top: 18px;
+}
+#review dd,
+.card h3,
+.slide h1,
+.feature p {
+  overflow-wrap: anywhere;
+}
+.courses {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#slots small {
+  display: block;
+  font-size: 13px;
+  margin: 0;
+}
+
+.schedule-message {
+  max-width: 920px;
+  padding-block: 40px;
+}
+.schedule-message p {
+  margin: 12px 0 24px;
+}
+.card h3,
+.row,
+.selection,
+.courses button,
+.booking .price,
+.booking .selection > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.booking .price {
+  flex: none;
+}
+.booking-actions .selection {
+  flex-wrap: wrap;
+}
+.booking-title .status {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 14px;
+  background: var(--pale);
+  border-radius: 100px;
+  padding: 6px 12px;
+}
+#slots [aria-pressed="true"] small {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking button {
+    transition: none;
   }
 }

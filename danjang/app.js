@@ -1,101 +1,235 @@
-// 운영 전 교체할 예시 데이터. store에는 작품별 네이버 스마트스토어 상품 URL을 입력합니다.
-const classes = [
-  {
-    name: "물레 체험",
-    tag: "개인 · 가족",
-    image: 0,
-    time: 60,
-    price: 30000,
-    desc: "돌아가는 물레 위에서 두 손으로 흙을 끌어올려 작은 그릇을 만듭니다.",
-  },
-  {
-    name: "손으로 빚는 도자기",
-    tag: "가족 · 단체",
-    image: 1,
-    time: 90,
-    price: 25000,
-    desc: "손끝으로 흙을 누르고 이어 붙여 나만의 모양을 가진 그릇을 빚습니다.",
-  },
-  {
-    name: "도자기 핸드페인팅",
-    tag: "개인 · 단체",
-    image: 2,
-    time: 60,
-    price: 20000,
-    desc: "초벌한 접시에 도자기용 물감으로 좋아하는 그림과 무늬를 그립니다.",
-  },
-];
-const artists = [
-  {
-    name: "김자숙",
-    image: "김자숙/김자숙.jpg",
-    tag: "다기",
-    desc: "맑은 백자와 청자의 다기를 중심으로 작업합니다.",
-    works: [{ name: "다기 모음", image: "김자숙/김자숙.jpg", store: "" }],
-  },
-  {
-    name: "신효범",
-    image: "신효범/신효범.jpg",
-    tag: "찻잔",
-    desc: "손에 쥐는 감촉을 살린 다양한 찻잔을 만듭니다.",
-    works: [{ name: "찻잔 모음", image: "신효범/신효범.jpg", store: "" }],
-  },
-  {
-    name: "장석현",
-    image: "장석현/장석현.jpg",
-    tag: "생활 도자",
-    desc: "찻잔과 소품 등 일상에서 쓰는 도자를 만듭니다.",
-    works: [{ name: "생활 도자 모음", image: "장석현/장석현.jpg", store: "" }],
-  },
-  {
-    name: "정해원",
-    image: "정해원/정해원.jpg",
-    tag: "핸드페인팅",
-    desc: "접시와 그릇에 그림과 무늬를 그려 넣습니다.",
-    works: [{ name: "페인팅 도자 모음", image: "정해원/정해원.jpg", store: "" }],
-  },
-  {
-    name: "황대순",
-    image: "황대순/황대순.jpg",
-    tag: "질감 도자",
-    desc: "흙의 질감을 살린 그릇과 잔을 만듭니다.",
-    works: [{ name: "질감 도자 모음", image: "황대순/황대순.jpg", store: "" }],
-  },
-];
-const slides = [
-  [
-    [0, "물레 위에서 도자기를 빚는 두 손"],
-    "단장마을 도예체험센터",
-    "흙을 빚고,<br><mark>추억</mark>을 담다",
-    "밀양 단장마을에서 나만의 도자기를 만들어 보세요.",
-    "체험 둘러보기",
-    "classes",
+"use strict";
+// 첫 화면은 GitHub Pages에서 내려받은 자료로 그립니다. 서버 응답을 기다리지 않습니다.
+const API = "https://danjang-api.danjangpottery.workers.dev";
+const CACHE_KEY = "danjang_home:content:v1";
+const fallback = {
+  classes: [
+    {
+      id: "c0",
+      name: "물레 체험",
+      tag: "개인 · 가족",
+      desc: "돌아가는 물레 위에서 두 손으로 흙을 끌어올려 작은 그릇을 만듭니다.",
+      price: 30000,
+      time: 60,
+      image: 0,
+    },
+    {
+      id: "c1",
+      name: "손으로 빚는 도자기",
+      tag: "가족 · 단체",
+      desc: "손끝으로 흙을 누르고 이어 붙여 나만의 모양을 가진 그릇을 빚습니다.",
+      price: 25000,
+      time: 90,
+      image: 1,
+    },
+    {
+      id: "c2",
+      name: "도자기 핸드페인팅",
+      tag: "개인 · 단체",
+      desc: "초벌한 접시에 도자기용 물감으로 좋아하는 그림과 무늬를 그립니다.",
+      price: 20000,
+      time: 60,
+      image: 2,
+    },
   ],
-  [
-    ["김자숙/김자숙.jpg", "도예가의 도자기 작품"],
-    "작가와 작품",
-    "작가의 손끝에서<br>태어난 <mark>그릇</mark>",
-    "도예가의 작업 이야기와 대표 작품을 만나보세요.",
-    "작가 만나기",
-    "artists",
+  artists: [
+    {
+      name: "김자숙",
+      tag: "다기",
+      desc: "맑은 백자와 청자의 다기를 중심으로 작업합니다.",
+      image: "김자숙/김자숙.jpg",
+      works: [
+        {
+          name: "다기 모음",
+          image: "김자숙/김자숙.jpg",
+          store: "",
+        },
+      ],
+    },
+    {
+      name: "신효범",
+      tag: "찻잔",
+      desc: "손에 쥐는 감촉을 살린 다양한 찻잔을 만듭니다.",
+      image: "신효범/신효범.jpg",
+      works: [
+        {
+          name: "찻잔 모음",
+          image: "신효범/신효범.jpg",
+          store: "",
+        },
+      ],
+    },
+    {
+      name: "장석현",
+      tag: "생활 도자",
+      desc: "찻잔과 소품 등 일상에서 쓰는 도자를 만듭니다.",
+      image: "장석현/장석현.jpg",
+      works: [
+        {
+          name: "생활 도자 모음",
+          image: "장석현/장석현.jpg",
+          store: "",
+        },
+      ],
+    },
+    {
+      name: "정해원",
+      tag: "핸드페인팅",
+      desc: "접시와 그릇에 그림과 무늬를 그려 넣습니다.",
+      image: "정해원/정해원.jpg",
+      works: [
+        {
+          name: "페인팅 도자 모음",
+          image: "정해원/정해원.jpg",
+          store: "",
+        },
+      ],
+    },
+    {
+      name: "황대순",
+      tag: "질감 도자",
+      desc: "흙의 질감을 살린 그릇과 잔을 만듭니다.",
+      image: "황대순/황대순.jpg",
+      works: [
+        {
+          name: "질감 도자 모음",
+          image: "황대순/황대순.jpg",
+          store: "",
+        },
+      ],
+    },
   ],
-  [
-    [3, "도예 체험실"],
-    "센터 소개",
-    "밀양에서 만나는<br><mark>도예</mark> 이야기",
-    "흙을 빚고 그림을 그리는 공간을 소개합니다.",
-    "센터 둘러보기",
-    "center",
+  center: {
+    name: "단장마을 도예체험센터",
+    address: "경상남도 밀양시 단장면",
+    visit: "상세 주소와 운영시간은 추후 안내 예정입니다.",
+    contact: "연락처 등록 예정",
+    summary: "밀양 단장면에서 도예가의 작품을 만나고 직접 흙을 빚어 보세요.",
+    intro:
+      "밀양 단장마을에서 지역 도예가의 작품을 소개하고, 누구나 흙을 만져 볼 수 있는 도예 수업을 운영합니다. 물레로 그릇을 빚거나 초벌 도자기에 그림을 그려 보세요.",
+    image: 3,
+  },
+  slides: [
+    [
+      [0, "물레 위에서 도자기를 빚는 두 손"],
+      "단장마을 도예체험센터",
+      "흙을 빚고,<br><mark>추억</mark>을 담다",
+      "밀양 단장마을에서 나만의 도자기를 만들어 보세요.",
+      "체험 둘러보기",
+      "classes",
+    ],
+    [
+      ["김자숙/김자숙.jpg", "도예가의 도자기 작품"],
+      "작가와 작품",
+      "작가의 손끝에서<br>태어난 <mark>그릇</mark>",
+      "도예가의 작업 이야기와 대표 작품을 만나보세요.",
+      "작가 만나기",
+      "artists",
+    ],
+    [
+      [3, "도예 체험실"],
+      "센터 소개",
+      "밀양에서 만나는<br><mark>도예</mark> 이야기",
+      "흙을 빚고 그림을 그리는 공간을 소개합니다.",
+      "센터 둘러보기",
+      "center",
+    ],
   ],
-];
+};
+let site = {},
+  classes,
+  artists,
+  slides,
+  centerInfo,
+  sessions;
+let revision = 0;
+let bookingRequest = 0;
+let disposeBooking;
+async function request(path, options = {}) {
+  return fetch(API + path, {
+    ...options,
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    redirect: "error",
+    signal: AbortSignal.timeout(options.method === "POST" ? 20000 : 10000),
+  });
+}
+async function readSchedule() {
+  const response = await request("/api/site", { cache: "no-store" });
+  if (!response.ok) throw Error();
+  const next = await response.json();
+  if (
+    !Array.isArray(next.times) ||
+    !next.times.length ||
+    !next.times.every(
+      (t) => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t),
+    ) ||
+    !Array.isArray(next.slots) ||
+    !Number.isInteger(next.capacity) ||
+    !next.slots.every((s) => Number.isInteger(s.capacity)) ||
+    typeof next.open !== "boolean" ||
+    next.demo !== false ||
+    !/^\d{4}-\d\d-\d\d$/.test(next.until)
+  )
+    throw Error();
+  return next;
+}
+const escapeText = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+function safeCopy(value) {
+  if (typeof value === "string") return escapeText(value);
+  if (Array.isArray(value)) return value.map(safeCopy);
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, safeCopy(v)]),
+    );
+  return value;
+}
+function remaining(day, time) {
+  return (
+    site.slots.find((s) => s.day === day && s.time === time)?.capacity ??
+    site.capacity
+  );
+}
 const $ = (selector) => document.querySelector(selector);
 const main = $("main");
 const arrow =
   '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';
-const photoSrc = (id) =>
-  typeof id === "number" ? `images/${id}.webp` : `images/${id}`;
-const photo = (id, alt) =>
-  `<img class="photo" src="${photoSrc(id)}" alt="${alt}">`;
+const isUpload = (id) =>
+  typeof id === "string" && /^\/media\/[a-f0-9-]{36}$/.test(id);
+function photoSrc(id, original) {
+  if (Number.isInteger(id) && id >= 0 && id <= 6) return `images/${id}.webp`;
+  if (isUpload(id)) return API + id;
+  if (fallback.artists.some((a) => a.image === id))
+    return original ? `images/${id}` : "images/thumbs/" + id.split("/").pop();
+  return "images/3.webp";
+}
+function photo(id, alt, mode = "lazy") {
+  const loading =
+    mode === "hero"
+      ? 'fetchpriority="high"'
+      : mode === "next"
+        ? 'fetchpriority="low"'
+        : 'loading="lazy"';
+  return `<img class="photo" ${isUpload(id) ? 'crossorigin="anonymous"' : ""} ${loading} decoding="async" src="${photoSrc(id, mode === "original")}" alt="${alt}">`;
+}
+main.addEventListener(
+  "error",
+  (event) => {
+    const image = event.target;
+    if (image instanceof HTMLImageElement && !image.dataset.fallback) {
+      image.dataset.fallback = "true";
+      image.src = "images/3.webp";
+    }
+  },
+  true,
+);
 const link = (url, label, cls = "btn") =>
   `<a class="${cls}" href="#${url}">${label}${arrow}</a>`;
 const money = (value) => value.toLocaleString("ko-KR") + "원";
@@ -131,21 +265,28 @@ let disposeCarousel;
 function home() {
   main.innerHTML = `<div class="hero" role="region" aria-roledescription="캐러셀" aria-label="센터 주요 소식">
     <div class="wrap"><div class="copy">
-      ${slides.map(([, label, title, text, button, url], i) => `
+      ${slides
+        .map(
+          ([, label, title, text, button, url], i) => `
         <div class="slide" ${i ? "inert" : ""}>
           <div class="eyebrow">${label}</div><h1>${title}</h1><p>${text}</p>${link(url, button)}
-        </div>`).join("")}
+        </div>`,
+        )
+        .join("")}
     </div></div>
     <div class="hero-visual">
       <div class="hero-media">
-        ${slides.map(([image]) => photo(...image)).join("")}
+        ${slides.map(([image], i) => photo(...image, i ? "next" : "hero")).join("")}
       </div>
       <div class="controls" role="group" aria-label="배너 이동">
         <button class="prev" aria-label="이전 슬라이드"></button>
         <div class="dots">
-          ${slides.map(([, label], i) =>
-            `<button aria-label="${i + 1}번째 배너: ${label}"></button>`
-          ).join("")}
+          ${slides
+            .map(
+              ([, label], i) =>
+                `<button aria-label="${i + 1}번째 배너: ${label}"></button>`,
+            )
+            .join("")}
         </div>
         <button class="next" aria-label="다음 슬라이드"></button>
       </div>
@@ -153,7 +294,7 @@ function home() {
     </div>
     <section class="wrap"><div class="row"><h2>체험 프로그램</h2>${link("classes", "전체 보기", "more")}</div>${cards("classes")}</section>
     <div class="tint"><section class="wrap"><div class="row"><h2>작가와 작품</h2>${link("artists", "전체 보기", "more")}</div>${cards("artists")}</section></div>
-    <section class="wrap feature">${photo(3, "도예 체험실")}<div><h2>단장마을 도예체험센터</h2><p>밀양 단장면에서 도예가의 작품을 만나고 직접 흙을 빚어 보세요.</p>${link("center", "센터 소개", "more")}</div></section>`;
+    <section class="wrap feature">${photo(centerInfo.image, "도예 체험실")}<div><h2>${centerInfo.name}</h2><p>${centerInfo.summary}</p>${link("center", "센터 소개", "more")}</div></section>`;
   const hero = $(".hero");
   const copy = $(".copy");
   const media = $(".hero-media");
@@ -168,7 +309,10 @@ function home() {
   function schedule() {
     clearTimeout(timer);
     const stopped =
-      motion.matches || hovering || drag || document.hidden ||
+      motion.matches ||
+      hovering ||
+      drag ||
+      document.hidden ||
       hero.querySelector(":focus-visible");
     copy.setAttribute("aria-live", stopped ? "polite" : "off");
     if (!stopped) timer = setTimeout(() => move(1), 5000);
@@ -200,7 +344,11 @@ function home() {
     schedule();
   };
   hero.onpointerdown = (event) => {
-    if (!event.isPrimary || event.button !== 0 || event.target.closest("a, button"))
+    if (
+      !event.isPrimary ||
+      event.button !== 0 ||
+      event.target.closest("a, button")
+    )
       return;
     if (event.pointerType === "mouse") {
       if (window.innerWidth > 800) return;
@@ -213,23 +361,34 @@ function home() {
     if (event.pointerId !== drag?.id) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
-    if (!media.classList.contains("dragging") && Math.abs(dx) < Math.max(6, Math.abs(dy)))
+    if (
+      !media.classList.contains("dragging") &&
+      Math.abs(dx) < Math.max(6, Math.abs(dy))
+    )
       return;
     const limit = media.clientWidth;
     media.classList.add("dragging");
-    media.style.setProperty("--drag", `${Math.max(-limit, Math.min(limit, dx))}px`);
+    media.style.setProperty(
+      "--drag",
+      `${Math.max(-limit, Math.min(limit, dx))}px`,
+    );
   };
-  hero.onpointerup = hero.onpointercancel = hero.onlostpointercapture = (event) => {
-    if (event.pointerId !== drag?.id) return;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    const swipe =
-      event.type === "pointerup" && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy);
-    drag = null;
-    media.classList.remove("dragging");
-    media.style.removeProperty("--drag");
-    move(swipe ? -Math.sign(dx) : 0);
-  };
+  hero.onpointerup =
+    hero.onpointercancel =
+    hero.onlostpointercapture =
+      (event) => {
+        if (event.pointerId !== drag?.id) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        const swipe =
+          event.type === "pointerup" &&
+          Math.abs(dx) >= 40 &&
+          Math.abs(dx) > Math.abs(dy);
+        drag = null;
+        media.classList.remove("dragging");
+        media.style.removeProperty("--drag");
+        move(swipe ? -Math.sign(dx) : 0);
+      };
   document.addEventListener("visibilitychange", schedule);
   motion.addEventListener("change", schedule);
   disposeCarousel = () => {
@@ -276,42 +435,44 @@ function profile(a) {
     `<section class="wrap"><h2>대표 작품</h2><div class="grid">${a.works
       .map(
         (w) => `
-    <article><div class="cover">${photo(w.image, w.name)}</div><div class="work"><h3>${w.name}</h3>${storeLink(w.store)}</div></article>`,
+    <article><div class="cover">${photo(w.image, w.name, "original")}</div><div class="work"><h3>${w.name}</h3>${storeLink(w.store)}</div></article>`,
       )
       .join("")}</div></section>`;
 }
 function center() {
   main.innerHTML =
     head("센터 소개") +
-    `<section class="wrap feature">${photo(3, "나무 작업대와 도자기 선반이 있는 체험실")}
-    <div><h2>단장마을 도예체험센터</h2><p>밀양 단장마을에서 지역 도예가의 작품을 소개하고, 누구나 흙을 만져 볼 수 있는 도예 수업을 운영합니다. 물레로 그릇을 빚거나 초벌 도자기에 그림을 그려 보세요.</p>
+    `<section class="wrap feature">${photo(centerInfo.image, "도예 체험실")}
+    <div><h2>${centerInfo.name}</h2><p>${centerInfo.intro}</p>
     ${facts([
-      ["위치", "경상남도 밀양시 단장면"],
-      ["방문 안내", "상세 주소와 운영시간은 추후 안내 예정입니다."],
-      ["단체 문의", "연락처 등록 예정"],
+      ["위치", centerInfo.address],
+      ["방문 안내", centerInfo.visit],
+      ["단체 문의", centerInfo.contact],
     ])}
     ${link("classes", "체험 프로그램 보기")}</div></section>`;
 }
-// 시연용 회차. 실제 운영 시 프로그램별 예약 가능 일정으로 교체합니다.
-const sessions = ["10:00", "13:00", "15:00"];
+
 const seoulDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" });
 const weekdays = "일월화수목금토";
 const available = (day, time, now = Date.now()) =>
+  day <= site.until &&
+  remaining(day, time) > 0 &&
   Date.parse(`${day}T${time}:00+09:00`) > now;
-const openDay = (day, now) => sessions.some((time) => available(day, time, now));
+const openDay = (day, now) =>
+  sessions.some((time) => available(day, time, now));
 const dayLabel = (day) => {
   const date = new Date(day);
   return `${date.getUTCMonth() + 1}월 ${date.getUTCDate()}일 (${weekdays[date.getUTCDay()]})`;
 };
 function booking(index) {
+  const open = site.open;
   main.innerHTML = `
     <div class="booking wrap">
       <div class="booking-title row">
         <h1 tabindex="-1">체험 예약</h1>
-        <ol aria-label="예약 단계">
-          <li>일정 선택</li><li>예약자 정보</li><li>내용 확인</li>
-        </ol>
+        ${open ? '<ol aria-label="예약 단계"><li>일정 선택</li><li>예약자 정보</li><li>내용 확인</li></ol>' : '<span class="status">온라인 접수 준비 중</span>'}
       </div>
+      ${open ? "" : '<p class="notice">날짜와 시간을 선택해 체험 일정과 요금을 미리 확인하세요. 아직 온라인 신청은 받지 않습니다.</p>'}
       <div id="schedule">
         <div class="picker">
           <div class="calendar">
@@ -328,11 +489,15 @@ function booking(index) {
             <div id="slots" role="group" aria-label="체험 시작 시간"></div>
           </div>
           <div class="courses" role="group" aria-label="체험 프로그램과 1인 요금" hidden>
-            ${classes.map((c, i) => `
+            ${classes
+              .map(
+                (c, i) => `
               <button data-course="${i}" aria-pressed="${index === i}">
                 ${photo(c.image, "")}
                 <span>${c.name}<small><span>${c.time}분 · 1인 </span>${money(c.price)}</small></span>
-              </button>`).join("")}
+              </button>`,
+              )
+              .join("")}
           </div>
         </div>
         <p id="booking-hint" role="status"></p>
@@ -344,10 +509,12 @@ function booking(index) {
             </div>
             <div class="price">1인 <strong id="price"></strong></div>
           </div>
-          <button class="btn" id="continue">다음${arrow}</button>
+          ${open ? `<button class="btn" id="continue">다음${arrow}</button>` : link("center", "센터 안내")}
         </div>
       </div>
-      <div class="form">
+      ${
+        open
+          ? `<div class="form">
         <form autocomplete="off" hidden>
           <div class="chosen row"><div><strong id="chosen-course"></strong><div id="chosen-time"></div></div>
             <button type="button" id="change-day">일정 변경</button>
@@ -361,11 +528,21 @@ function booking(index) {
           </div>
           <div class="booking-actions"><strong id="cost" aria-live="polite"></strong><button class="btn">내용 확인${arrow}</button></div>
         </form>
-        <div id="review" hidden><h2>예약 내용 확인</h2><dl></dl><div class="row"><button>수정하기</button>${link("home", "홈으로")}</div></div>
-      </div>
+        <div id="review" hidden><h2>예약 내용 확인</h2><dl></dl>
+          <p>신청 후 센터에서 연락을 드립니다. <strong>관리자 승인 후 예약이 확정됩니다.</strong></p>
+          <p class="notice">${escapeText(site.notice)}</p>
+          <label class="consent"><input type="checkbox" id="consent"> 개인정보 수집 및 이용에 동의합니다. (필수)</label>
+          <div id="challenge"></div>
+          <p id="apply-error" role="alert"></p>
+          <div class="row"><button id="edit">수정하기</button><button class="btn" id="apply">예약 신청${arrow}</button></div></div>
+        <div id="receipt" hidden><h2 tabindex="-1">예약 신청 완료</h2><strong>승인 대기</strong>
+          <p>신청을 접수했습니다. 센터에서 확인 후 입력하신 연락처로 안내드립니다.</p><p>현재 승인 대기 상태이며 아직 예약이 확정되지 않았습니다.</p>${link("home", "홈으로")}</div>
+      </div>`
+          : ""
+      }
     </div>`;
   const form = $(".booking form");
-  const steps = [$("#schedule"), form, $("#review")];
+  const steps = [$("#schedule"), form, $("#review"), $("#receipt")];
   let visibleMonth = "";
   let day = "";
   let slot = "";
@@ -401,26 +578,32 @@ function booking(index) {
     }
     const course = classes[index];
     const schedule = `${dayLabel(day)} ${slot} – ${endTime(slot)}`;
-    $("#course-name").textContent = course.name;
-    $("#chosen-course").textContent = course.name;
+    $("#course-name").textContent = site.content.classes[index].name;
+    if (open)
+      $("#chosen-course").textContent = site.content.classes[index].name;
     $("#price").textContent = money(course.price);
     $("#when").textContent = schedule;
-    $("#chosen-time").textContent = `${day.slice(0, 4)}년 ${schedule}`;
+    if (open)
+      $("#chosen-time").textContent = `${day.slice(0, 4)}년 ${schedule}`;
   }
 
   function selectDay(value) {
     day = value;
     slot = "";
-    const focusDay = day || $("#days button:enabled").dataset.day;
+    const focusDay = day || $("#days button:enabled")?.dataset.day;
     for (const b of $("#days").children) {
       b.setAttribute("aria-pressed", b.dataset.day === day);
       b.tabIndex = b.dataset.day === focusDay ? 0 : -1;
     }
-    $("#slots").innerHTML = !day ? "" : sessions.map((time) => {
-      const open = available(day, time);
-      return `<button data-time="${time}" aria-pressed="false" ${open ? "" : "disabled"}>
-        ${time}${open ? "" : "<small>마감</small>"}</button>`;
-    }).join("");
+    $("#slots").innerHTML = !day
+      ? ""
+      : sessions
+          .map((time) => {
+            const open = available(day, time);
+            return `<button data-time="${time}" aria-pressed="false" ${open ? "" : "disabled"}>
+        ${time}<small>${open ? "잔여 " + remaining(day, time) + "석" : "마감"}</small></button>`;
+          })
+          .join("");
     updateSelection();
   }
 
@@ -428,7 +611,9 @@ function booking(index) {
   function calendar(offset = 0) {
     const now = Date.now();
     const today = seoulDate.format(now);
-    const earliest = openDay(today, now) ? today : seoulDate.format(now + 86400000);
+    const earliest = openDay(today, now)
+      ? today
+      : seoulDate.format(now + 86400000);
     const cursor = new Date(visibleMonth || earliest);
     cursor.setUTCMonth(cursor.getUTCMonth() + offset, 1);
     const first = new Date(Math.max(cursor.getTime(), Date.parse(earliest)));
@@ -440,6 +625,7 @@ function booking(index) {
     visibleMonth = `${prefix}-01`;
     $("#month").textContent = `${year}년 ${month}월`;
     $("#prev-month").disabled = prefix === earliest.slice(0, 7);
+    $("#next-month").disabled = prefix >= site.until.slice(0, 7);
     $("#days").innerHTML = Array.from({ length }, (_, i) => {
       const value = `${prefix}-${String(i + 1).padStart(2, "0")}`;
       const open = openDay(value, now);
@@ -453,8 +639,9 @@ function booking(index) {
   function checkTime() {
     if (slot && available(day, slot)) return true;
     calendar();
-    showStep(0);
-    $("#booking-hint").textContent = "선택한 회차가 마감되었습니다. 날짜를 다시 선택해 주세요.";
+    if (open) showStep(0);
+    $("#booking-hint").textContent =
+      "선택한 회차가 마감되었습니다. 날짜를 다시 선택해 주세요.";
     return false;
   }
   $(".courses").onclick = (e) => {
@@ -468,10 +655,13 @@ function booking(index) {
   $("#prev-month").onclick = () => calendar(-1);
   $("#next-month").onclick = () => calendar(1);
   $("#days").onkeydown = (e) => {
-    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[
+      e.key
+    ];
     if (!delta) return;
     e.preventDefault();
-    const target = $("#days").children[Number(e.target.textContent) - 1 + delta];
+    const target =
+      $("#days").children[Number(e.target.textContent) - 1 + delta];
     if (target && !target.disabled) {
       selectDay(target.dataset.day);
       target.focus();
@@ -491,12 +681,34 @@ function booking(index) {
       b.setAttribute("aria-pressed", b === button);
     updateSelection();
   };
+  calendar();
+  if (!open) return;
   $("#continue").onclick = () => {
     if (!checkTime()) return;
+    form.elements.count.max = remaining(day, slot);
     form.oninput();
     showStep(1);
   };
-  $("#change-day").onclick = () => showStep(0);
+  async function reloadSchedule() {
+    try {
+      const latest = await readSchedule();
+      if (!form.isConnected) return;
+      Object.assign(site, {
+        slots: latest.slots,
+        capacity: latest.capacity,
+        until: latest.until,
+      });
+      const previous = day;
+      calendar();
+      if (previous && openDay(previous)) selectDay(previous);
+    } catch {
+      /* Submission always rechecks seats on the server. */
+    }
+  }
+  $("#change-day").onclick = () => {
+    showStep(0);
+    reloadSchedule();
+  };
   form.oninput = () =>
     ($("#cost").textContent = form.elements.count.validity.valid
       ? "예상 금액 " + total()
@@ -508,7 +720,7 @@ function booking(index) {
     const dl = $("#review dl");
     dl.replaceChildren();
     for (const [k, v] of Object.entries({
-      체험: classes[index].name,
+      체험: site.content.classes[index].name,
       "희망 일정": $("#chosen-time").textContent,
       참여: f.group + " " + f.count + "명",
       예약자: f.visitor,
@@ -523,9 +735,93 @@ function booking(index) {
       dl.append(dt, dd);
     }
     showStep(2);
+    challenge();
   };
-  $("#review button").onclick = () => showStep(1);
-  calendar();
+  let widget,
+    proof = "",
+    submitting = false;
+  disposeBooking = () => {
+    if (widget !== undefined) window.turnstile?.remove(widget);
+    form.reset();
+  };
+  function challenge() {
+    if (widget !== undefined) return;
+    if (!window.turnstile) {
+      $("#apply-error").textContent =
+        "보안 확인을 불러올 수 없습니다. 새로고침해 주세요.";
+      return;
+    }
+    widget = window.turnstile.render("#challenge", {
+      sitekey: site.sitekey,
+      action: "booking",
+      callback: (t) => (proof = t),
+      "expired-callback": () => (proof = ""),
+    });
+  }
+  $("#edit").onclick = () => showStep(1);
+  $("#apply").onclick = async () => {
+    if (submitting || !checkTime()) return;
+    const error = $("#apply-error");
+    if (!$("#consent").checked) {
+      error.textContent = "확인란을 선택해 주세요.";
+      $("#consent").focus();
+      return;
+    }
+    if (!proof) {
+      challenge();
+      error.textContent = "보안 확인을 완료해 주세요.";
+      return;
+    }
+    const values = Object.fromEntries(new FormData(form)),
+      course = site.content.classes[index];
+    const apply = $("#apply"),
+      edit = $("#edit");
+    error.textContent = "";
+    apply.disabled = edit.disabled = submitting = true;
+    try {
+      const response = await request("/api/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...values,
+          party: values.group,
+          count: Number(values.count),
+          day,
+          time: slot,
+          courseId: course.id,
+          price: course.price,
+          course: course.name,
+          consent: true,
+          proof,
+        }),
+      });
+      const result = await response.json();
+      if (!form.isConnected) return;
+      if (!response.ok) {
+        if (response.status === 409 && result.error?.includes("잔여 좌석")) {
+          await reloadSchedule();
+          if (!form.isConnected) return;
+          showStep(0);
+          $("#booking-hint").textContent = result.error;
+          $("#booking-hint").hidden = false;
+        } else error.textContent = result.error || "접수 내역을 확인해 주세요.";
+        return;
+      }
+      form.reset();
+      $("#review dl").replaceChildren();
+      showStep(3);
+      $("#receipt h2").focus();
+    } catch {
+      error.textContent =
+        "접수 결과를 확인할 수 없습니다. 중복 신청 전 센터에 문의해 주세요.";
+    } finally {
+      apply.disabled = edit.disabled = submitting = false;
+      if (widget !== undefined && form.isConnected) {
+        proof = "";
+        window.turnstile.reset(widget);
+      }
+    }
+  };
   showStep(0);
 }
 function menu(open) {
@@ -544,10 +840,13 @@ document.addEventListener("keydown", (e) => {
     $(".toggle").focus();
   }
 });
-function render() {
+function render(background = false) {
+  const turn = ++bookingRequest;
+  disposeBooking?.();
+  disposeBooking = null;
   disposeCarousel?.();
   disposeCarousel = null;
-  menu(false);
+  if (!background) menu(false);
   const [page, id] = (location.hash.slice(1) || "home").split("/");
   const i = /^\d+$/.test(id) ? Number(id) : -1;
   $(".book").hash = page === "classes" && classes[i] ? `book/${i}` : "book";
@@ -568,12 +867,150 @@ function render() {
           : "작가를 선택해 작업 이야기와 작품을 만나보세요.",
       ) + `<div class="wrap pad">${cards(page)}</div>`;
   } else if (page === "center") center();
-  else if (page === "book") booking(classes[i] ? i : 0);
+  else if (page === "book") loadBooking(i, turn);
   else home();
   document.title =
-    ($(".hero") ? "" : $("h1").textContent + " | ") + "단장마을 도예체험센터";
-  main.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+    ($(".hero") ? "" : $("h1").textContent + " | ") + site.content.center.name;
+  if (!background) {
+    main.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 }
-window.addEventListener("hashchange", render);
-render();
+// Save only rendered public fields. Reservations and customer data never enter browser storage.
+function setContent({ content: raw, rev }, remember = false) {
+  if (
+    !Number.isSafeInteger(rev) ||
+    rev < revision ||
+    !raw?.center ||
+    !Array.isArray(raw.classes) ||
+    !raw.classes.length ||
+    !Array.isArray(raw.artists) ||
+    !Array.isArray(raw.slides) ||
+    raw.slides.length !== 3
+  )
+    throw Error();
+  const {
+    classes: programs,
+    artists: people,
+    slides: banners,
+    center: info,
+  } = safeCopy(raw);
+  for (const program of programs) {
+    if (
+      !Number.isInteger(program.price) ||
+      !Number.isInteger(program.time) ||
+      typeof program.name !== "string" ||
+      typeof program.id !== "string"
+    )
+      throw Error();
+  }
+  for (const slide of banners) {
+    if (
+      !Array.isArray(slide[0]) ||
+      !["classes", "artists", "center", "book"].includes(slide[5])
+    )
+      throw Error();
+    slide[2] = slide[2].replace(/&lt;(br|mark|\/mark)&gt;/g, "<$1>");
+  }
+  people.forEach((a, i) =>
+    a.works.forEach((w, j) => (w.store = raw.artists[i].works[j].store)),
+  );
+  classes = programs;
+  artists = people;
+  slides = banners;
+  centerInfo = info;
+  site.content = raw;
+  revision = rev;
+  $(".brand").lastChild.nodeValue = raw.center.name;
+  $("footer strong").textContent = raw.center.name;
+  $("footer p").textContent = raw.center.address;
+  if (remember) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ rev, content: raw }));
+    } catch {
+      /* Browsing with storage disabled still works. */
+    }
+  }
+}
+const onBooking = () => location.hash.split("/")[0] === "#book";
+let refreshing = false;
+async function refreshContent() {
+  if (refreshing || onBooking()) return;
+  refreshing = true;
+  try {
+    const response = await request("/api/content");
+    if (!response.ok || onBooking()) return;
+    const latest = await response.json();
+    if (onBooking() || latest.rev < revision) return;
+    if (
+      latest.rev === revision &&
+      JSON.stringify(latest.content) === JSON.stringify(site.content)
+    )
+      return;
+    setContent(latest, true);
+    render(true);
+  } catch {
+    // The last working snapshot stays visible when the API is unavailable.
+  } finally {
+    refreshing = false;
+  }
+}
+
+async function loadBooking(index, turn) {
+  const courseId = classes[index]?.id;
+  main.innerHTML =
+    '<div class="wrap schedule-message"><h1>체험 예약</h1><p role="status">체험 일정을 확인하고 있습니다.</p></div>';
+  try {
+    const latest = await readSchedule();
+    if (turn !== bookingRequest || !onBooking()) return;
+    setContent(latest, true);
+    site = latest;
+    sessions = latest.times;
+    if (site.open && !document.querySelector("#booking-security")) {
+      const script = document.createElement("script");
+      script.id = "booking-security";
+      script.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    const nextIndex = classes.findIndex((c) => c.id === courseId);
+    if (courseId && nextIndex < 0) {
+      main.innerHTML =
+        head(
+          "체험 안내",
+          "선택하신 체험이 변경되었습니다. 다른 프로그램을 선택해 주세요.",
+        ) +
+        '<div class="wrap pad">' +
+        cards("classes") +
+        "</div>";
+      return;
+    }
+    booking(Math.max(0, nextIndex));
+    document.title = "체험 예약 | " + site.content.center.name;
+  } catch {
+    if (turn !== bookingRequest || !onBooking()) return;
+    main.innerHTML =
+      '<div class="wrap schedule-message"><h1>체험 예약</h1><p role="alert">일정을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.</p><button class="btn" id="retry">다시 시도</button></div>';
+    $("#retry").onclick = () => render();
+  }
+}
+function boot() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (!saved) throw Error();
+    setContent(saved);
+  } catch {
+    setContent({ content: fallback, rev: 1 });
+  }
+  window.addEventListener("hashchange", () => render());
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) refreshContent();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshContent();
+  });
+  render();
+  refreshContent();
+}
+boot();
