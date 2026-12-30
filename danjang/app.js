@@ -224,6 +224,10 @@ main.addEventListener(
   (event) => {
     const image = event.target;
     if (image instanceof HTMLImageElement && !image.dataset.fallback) {
+      if (image.closest(".news-article")) {
+        image.hidden = true;
+        return;
+      }
       image.dataset.fallback = "true";
       image.src = "images/3.webp";
     }
@@ -261,8 +265,169 @@ function cards(type) {
     "</div>"
   );
 }
+// The news feed is fetched independently of the cached homepage snapshot.
+const newsBoard = (() => {
+  const types = { all: "전체", notice: "공지사항", story: "센터 소식" };
+  const validId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+  const pin =
+    '<svg class="news-pin" role="img" aria-label="상단 고정" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10l-2 2 1 6 3 3v1H5v-1l3-3 1-6zM12 15v7"/></svg>';
+  const artwork = `<svg class="news-art" aria-hidden="true" viewBox="0 0 136 106" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="66" cy="96" rx="57" ry="6" fill="#e4efd6"/>
+    <circle cx="104" cy="23" r="11" fill="#fac500"/>
+    <g stroke="#427522" stroke-width="2.8"><path d="M29 25h68v65H29z" fill="white"/>
+    <path d="M42 40h40M42 52h29M42 64h31M42 76h12"/><path d="M46 16h32v15H46z" fill="#daedc6"/>
+    <path d="M92 62c-3-15-4-29-15-41M90 51c3-13 11-15 16-16" />
+    <path d="M86 34Q67 33 66 13q17 2 20 21M93 46q8-17 24-12-7 17-24 12" fill="#99ce61"/>
+    <path d="M78 59h28l-3 9q17 17 1 27H80q-16-10 1-27z" fill="#f4f8ef"/>
+    <path d="M75 79c10-9 22 10 34 0"/></g></svg>`;
+  let listHref = "#news";
+  let turn = 0;
+  const linkFor = (category, page) =>
+    "#news" +
+    (category !== "all" || page > 1 ? "/" + category : "") +
+    (page > 1 ? "/" + page : "");
+  function stamp(post) {
+    const day = new Date(post.published_at + 9 * 3600000)
+      .toISOString()
+      .slice(0, 10);
+    return `<time datetime="${day}">${day.replaceAll("-", ".")}</time>`;
+  }
+  function label(post) {
+    if (!validId.test(post.id) || !["notice", "story"].includes(post.category))
+      throw Error();
+    return `<span class="news-label news-${post.category}">${types[post.category]}</span>`;
+  }
+  function row(post) {
+    const tag = label(post);
+    return `<li><a class="news-item" href="#news/${post.id}">
+      ${tag}<span class="news-title">${post.pinned ? pin : ""}<strong>${escapeText(post.title)}</strong></span>
+      ${stamp(post)}${arrow}</a></li>`;
+  }
+  function listing(result, recent, category, page) {
+    if (!Array.isArray(result.posts)) throw Error();
+    if (!result.posts.length) {
+      const message =
+        page > 1
+          ? "이 페이지에는 글이 없습니다."
+          : category === "notice"
+            ? "등록된 공지사항이 없습니다."
+            : category === "story"
+              ? "등록된 센터 소식이 없습니다."
+              : "아직 등록된 소식이 없습니다.";
+      return `<div class="news-empty">${recent ? "" : artwork}<p>${message}</p>
+        ${page > 1 ? '<a class="back" href="#news">첫 페이지로</a>' : ""}</div>`;
+    }
+    const pager =
+      !recent && (page > 1 || result.more)
+        ? `<div class="news-pages">${page > 1 ? `<a href="${linkFor(category, page - 1)}">← 이전</a>` : ""}
+      <span>${page} 페이지</span>${result.more ? `<a href="${linkFor(category, page + 1)}">다음 →</a>` : ""}</div>`
+        : "";
+    return (
+      '<ul class="news-list">' +
+      result.posts.map(row).join("") +
+      "</ul>" +
+      pager
+    );
+  }
+  function detail(post) {
+    return `<article class="news-article">
+      <a class="back" href="${listHref}">← 센터 소식</a>
+      <div class="news-meta">${label(post)} ${stamp(post)}</div>
+      <h1>${escapeText(post.title)}</h1>
+      <p class="news-body">${escapeText(post.body)}</p>
+      ${/^\/media\/[a-f0-9-]{36}$/.test(post.image) ? photo(post.image, escapeText(post.alt), "original") : ""}
+      <div class="news-actions"><a href="${listHref}">목록으로</a>
+      ${!site.demo && navigator.clipboard?.writeText ? '<button type="button" id="copy-news" aria-live="polite">링크 복사</button>' : ""}</div>
+    </article>`;
+  }
+  function screen(id) {
+    const article = validId.test(id);
+    const category = Object.hasOwn(types, id) ? id : "all";
+    const number = Number(location.hash.split("/")[2]);
+    const page =
+      Number.isInteger(number) && number > 0 && number <= 100000 ? number : 1;
+    const tabs = Object.entries(types)
+      .map(
+        ([key, text]) =>
+          `<a href="${linkFor(key, 1)}" ${category === key ? 'aria-current="page"' : ""}>${text}</a>`,
+      )
+      .join("");
+    if (!article) listHref = linkFor(category, page);
+    main.innerHTML =
+      (article
+        ? ""
+        : head("센터 소식", "체험 일정과 방문 안내, 공방 이야기를 전합니다.")) +
+      `<div class="wrap news-board">${article ? "" : '<div class="news-tabs" role="group" aria-label="소식 분류">' + tabs + "</div>"}
+      <div id="news-feed" aria-live="polite" data-category="${category}" data-page="${page}" data-id="${article ? id : ""}">
+        ${article ? "<h1>센터 소식</h1>" : ""}<p class="news-wait">글을 불러오고 있습니다.</p></div></div>`;
+    refresh();
+  }
+  async function refresh() {
+    const target = $("#news-feed");
+    if (!target) return;
+    const current = ++turn;
+    const { id, category, recent } = target.dataset,
+      page = Number(target.dataset.page);
+    const path = id
+      ? "/" + id
+      : recent
+        ? "?limit=3"
+        : "?page=" + page + (category === "all" ? "" : "&category=" + category);
+    target.setAttribute("aria-busy", "true");
+    try {
+      const response = await request("/api/news" + path, {
+        cache: "no-store",
+        priority: recent ? "low" : "auto",
+      });
+      if (id && response.status === 404) {
+        if (target.isConnected && current === turn) {
+          target.innerHTML = `<div class="news-missing"><h1>글을 찾을 수 없습니다</h1><p>비공개로 전환되었거나 삭제된 글입니다.</p><a class="back" href="${listHref}">← 센터 소식 목록</a></div>`;
+          document.title = "센터 소식 | " + site.content.center.name;
+        }
+        return;
+      }
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      if (!target.isConnected || current !== turn) return;
+      target.innerHTML = id
+        ? detail(result)
+        : listing(result, recent, category, page);
+      if (id) {
+        document.title = result.title + " | " + site.content.center.name;
+        const copy = $("#copy-news");
+        if (copy)
+          copy.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(
+                location.origin + location.pathname + "#news/" + id,
+              );
+              copy.textContent = "복사 완료";
+            } catch {
+              copy.textContent = "주소창에서 복사해 주세요";
+            }
+          };
+      }
+    } catch {
+      if (!target.isConnected || current !== turn) return;
+      if (id) document.title = "센터 소식 | " + site.content.center.name;
+      target.innerHTML = `${id ? "<h1>센터 소식</h1>" : ""}<div class="news-empty"><p>소식을 불러오지 못했습니다.</p><button id="news-retry" type="button">다시 시도</button></div>${id ? '<a class="back" href="#news">← 목록으로</a>' : ""}`;
+      $("#news-retry").onclick = refresh;
+    } finally {
+      if (current === turn) target.removeAttribute("aria-busy");
+    }
+  }
+  function recent() {
+    listHref = "#news";
+    return `<section class="wrap news-recent" aria-labelledby="news-heading">
+      <div class="news-top"><h2 id="news-heading">센터 소식</h2>${link("news", "전체 보기", "more")}</div>
+      <div id="news-feed" data-recent="true" aria-live="polite"><p class="news-wait">소식을 불러오고 있습니다.</p></div>
+    </section>`;
+  }
+  return { screen, recent, refresh };
+})();
+
 let disposeCarousel;
-function home() {
+function home(currentFeed) {
   main.innerHTML = `<div class="hero" role="region" aria-roledescription="캐러셀" aria-label="센터 주요 소식">
     <div class="wrap"><div class="copy">
       ${slides
@@ -293,8 +458,12 @@ function home() {
     </div>
     </div>
     <section class="wrap"><div class="row"><h2>체험 프로그램</h2>${link("classes", "전체 보기", "more")}</div>${cards("classes")}</section>
+    ${newsBoard.recent()}
     <div class="tint"><section class="wrap"><div class="row"><h2>작가와 작품</h2>${link("artists", "전체 보기", "more")}</div>${cards("artists")}</section></div>
     <section class="wrap feature">${photo(centerInfo.image, "도예 체험실")}<div><h2>${centerInfo.name}</h2><p>${centerInfo.summary}</p>${link("center", "센터 소개", "more")}</div></section>`;
+  // Keep the independent feed (including a pending request) during a content refresh.
+  if (currentFeed) $("#news-feed").replaceWith(currentFeed);
+  else newsBoard.refresh();
   const hero = $(".hero");
   const copy = $(".copy");
   const media = $(".hero-media");
@@ -978,11 +1147,12 @@ function render(background = false) {
           ? "체험을 선택해 진행 내용과 비용을 확인하세요."
           : "작가를 선택해 작업 이야기와 작품을 만나보세요.",
       ) + `<div class="wrap pad">${cards(page)}</div>`;
-  } else if (page === "center") center();
+  } else if (page === "news") newsBoard.screen(id);
+  else if (page === "center") center();
   else if (page === "privacy") privacy();
   else if (page === "book" || page === "lookup")
     loadBooking(i, turn, page === "lookup");
-  else home();
+  else home(background ? $(".news-recent #news-feed") : null);
   document.title =
     ($(".hero") ? "" : $("h1").textContent + " | ") + site.content.center.name;
   if (!background) {
@@ -1063,7 +1233,9 @@ async function refreshContent() {
     )
       return;
     setContent(latest, true);
-    render(true);
+    if ($(".news-board")) {
+      document.title = $("h1").textContent + " | " + site.content.center.name;
+    } else render(true);
   } catch {
     // The last working snapshot stays visible when the API is unavailable.
   } finally {
@@ -1272,10 +1444,16 @@ function boot() {
   window.addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
     if (location.hash === "#lookup") render();
-    else refreshContent();
+    else {
+      newsBoard.refresh();
+      refreshContent();
+    }
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refreshContent();
+    if (document.visibilityState === "visible") {
+      newsBoard.refresh();
+      refreshContent();
+    }
   });
   render();
   refreshContent();
