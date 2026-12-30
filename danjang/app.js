@@ -453,7 +453,7 @@ function privacy() {
     `<article class="wrap policy">
     <p>${centerInfo.name}는 체험 예약 접수와 일정 관리, 승인·거절 및 변경 안내에 필요한 정보만 사용합니다.</p>
     <h2>수집 항목과 이용 목적</h2>
-    <p>예약자가 입력한 이름, 휴대전화 번호, 예약 유형, 인원, 체험 프로그램과 희망 일시를 예약 확인 및 연락에 사용합니다. 접수 시각, 예약번호, 처리 상태와 동의한 안내문 버전도 기록합니다.</p>
+    <p>예약자가 입력한 이름, 휴대전화 번호, 예약 유형, 인원, 체험 프로그램과 희망 일시를 예약 접수와 조회, 일정 조율 및 결과 안내에 사용합니다. 접수 시각, 예약번호, 처리 상태와 동의한 안내문 버전도 기록합니다.</p>
     <p>별도 동의한 경우에만 요청 사항을 받아 체험 준비와 응대에 사용합니다. 요청 사항은 입력하지 않아도 신청할 수 있습니다. 민감한 정보나 다른 사람의 개인정보는 적지 마세요.</p>
     <p>만 14세 미만 어린이의 체험은 보호자가 본인 정보로 신청해 주세요. 필수 정보 수집에 동의하지 않으면 온라인 접수를 이용할 수 없습니다.</p>
     <h2>보관과 파기</h2>
@@ -461,7 +461,8 @@ function privacy() {
     <h2>예약 처리와 보안</h2>
     <p>홈페이지 파일은 GitHub Pages에서 제공합니다. 입력한 예약 정보는 브라우저에서 Cloudflare의 예약 서버로 직접 전송되며 GitHub 저장소에 기록하지 않습니다.</p>
     <p>Cloudflare, Inc.에 예약 처리와 보관, 자동 신청 방지를 위탁합니다. 전송 시 암호화된 연결을 이용하며 데이터베이스는 아시아·태평양 지역에서 운영됩니다. 서비스 이용 중 국외에서 처리될 수 있습니다. 보안 확인 과정에서 IP 주소와 브라우저 신호 등이 처리될 수 있습니다. <a class="contact-link" href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Cloudflare 보안 확인 안내</a></p>
-    <p>인증된 관리자만 예약자 정보를 조회하며 목록에서는 연락처를 가립니다. 브라우저에는 공개된 체험 안내 자료를 저장하며, 예약자 정보는 별도로 저장하지 않습니다.</p>
+    <p><a class="contact-link" href="#lookup">내 예약 확인</a>에서 신청할 때 입력한 이름과 휴대전화 번호가 모두 일치하면 온라인 예약의 체험명, 일시, 인원과 상태가 표시됩니다. 휴대전화 소유 여부는 별도로 확인하지 않아 두 정보를 모두 아는 사람도 조회할 수 있습니다. 공용 기기에서는 확인 후 결과 화면을 닫아 주세요.</p>
+    <p>예약자 연락처, 요청 사항, 관리자 메모는 조회 결과에 표시하지 않습니다. 예약 상세 정보는 인증된 관리자만 확인할 수 있습니다. 브라우저에는 공개된 체험 안내 자료만 저장합니다.</p>
     <h2>문의 및 권리 행사</h2>
     <p>열람, 정정, 삭제, 동의 철회 또는 처리 정지를 원하면 센터 예약 담당자에게 문의하세요. 본인 확인 후 처리합니다.</p>
     <p>${centerInfo.name} 예약 담당자<br>${contactLink()}</p>
@@ -542,6 +543,7 @@ function booking(index) {
           </div>
           ${open ? `<button class="btn" id="continue">다음${arrow}</button>` : link("center", "센터 안내")}
         </div>
+        <p class="booking-contact">이미 신청하셨나요? <a class="contact-link" href="#lookup">내 예약 확인</a></p>
         <p class="booking-contact">예약·단체 문의　${contactLink()}</p>
       </div>
       ${
@@ -562,7 +564,7 @@ function booking(index) {
           <div class="booking-actions"><strong id="cost" aria-live="polite"></strong><button class="btn">내용 확인${arrow}</button></div>
         </form>
         <div id="review" hidden><h2>예약 내용 확인</h2><dl></dl>
-          <p class="approval-info">신청 후 <strong>관리자가 승인하면 예약이 확정됩니다.</strong> 결과는 입력하신 연락처로 안내합니다.</p>
+          <p class="approval-info"><strong>관리자가 승인하면 예약이 확정됩니다.</strong> 신청 후 홈페이지의 ‘내 예약 확인’에서 이름과 휴대전화 번호로 결과를 확인해 주세요.</p>
           <div class="notice">
             <h3>개인정보 수집·이용 안내</h3>
             <p>${escapeText(site.notice)}</p>
@@ -581,11 +583,12 @@ function booking(index) {
           <div class="row"><button id="edit">수정하기</button><button class="btn" id="apply">예약 신청${arrow}</button></div></div>
         <div id="receipt" hidden>
           <strong>승인 대기</strong><h2 tabindex="-1">예약 신청이 접수되었습니다</h2>
-          <p>센터에서 승인 후 입력하신 연락처로 안내드립니다. 아직 예약이 확정되지 않았습니다.</p>
+          <p>아직 예약이 확정되지 않았습니다. 자동 문자는 발송되지 않으니 방문 전에 <b>내 예약 확인</b>에서 승인 결과를 확인해 주세요.</p>
+          <p>신청할 때 적은 이름과 휴대전화 번호만 있으면 됩니다.</p>
           <div class="ticket"><span>예약번호</span><b id="booking-number"></b><button id="copy-number" type="button">번호 복사</button></div>
           <p id="copy-feedback" role="status"></p><div id="booking-summary"></div>
           <p>일정 변경이나 취소가 필요하면 예약번호와 함께 문의해 주세요.</p>
-          <p>${contactLink()}</p>${link("home", "홈으로")}</div>
+          <p>${contactLink()}</p><div class="receipt-actions">${link("lookup", "내 예약 확인")}<a href="#home">홈으로</a></div></div>
       </div>`
           : ""
       }
@@ -689,7 +692,7 @@ function booking(index) {
     if (slot && available(day, slot)) return true;
     calendar();
     if (open) {
-      removeWidget();
+      security.clear();
       showStep(0);
     }
     $("#booking-hint").textContent =
@@ -827,78 +830,17 @@ function booking(index) {
     $("#consent").checked = false;
     $("#apply-error").textContent = "";
     showStep(2);
-    challenge();
+    security.start();
   };
-  const verification = $("#verify-status");
-  const retry = $("#verify-again");
-  let widget,
-    proof = "",
-    submitting = false,
-    verifying = false;
-  function removeWidget() {
-    if (widget != null) window.turnstile?.remove(widget);
-    widget = undefined;
-    proof = "";
-  }
+  const security = makeVerification("booking", site.sitekey);
+  let submitting = false;
   disposeBooking = () => {
-    removeWidget();
+    security.clear();
     form.reset();
-  };
-  function securityError(message) {
-    proof = "";
-    if (!form.isConnected || $("#review").hidden) return;
-    verification.textContent = message;
-    retry.hidden = false;
-  }
-  async function challenge() {
-    if (verifying || widget != null) return;
-    verifying = true;
-    verification.textContent = "자동 신청 방지 확인 중입니다.";
-    retry.hidden = true;
-    try {
-      await loadSecurity();
-      if (!form.isConnected || $("#review").hidden) return;
-      widget = window.turnstile.render("#challenge", {
-        sitekey: site.sitekey,
-        action: "booking",
-        language: "ko",
-        size: window.matchMedia("(max-width: 355px)").matches
-          ? "compact"
-          : "flexible",
-        "response-field": false,
-        callback: (value) => {
-          proof = value;
-          if (!form.isConnected) return;
-          verification.textContent = "";
-          retry.hidden = true;
-        },
-        "expired-callback": () =>
-          securityError("보안 확인 시간이 지났습니다. 다시 확인해 주세요."),
-        "timeout-callback": () =>
-          securityError("보안 확인 시간이 지났습니다. 다시 확인해 주세요."),
-        "error-callback": () => {
-          securityError(
-            "보안 확인에 실패했습니다. 네트워크를 확인하고 다시 시도해 주세요.",
-          );
-          return true;
-        },
-      });
-    } catch {
-      securityError(
-        "보안 확인을 불러오지 못했습니다. 연결을 확인한 후 다시 시도해 주세요.",
-      );
-    } finally {
-      verifying = false;
-    }
-  }
-  retry.onclick = () => {
-    if (verifying || submitting) return;
-    removeWidget();
-    challenge();
   };
   $("#edit").onclick = () => {
     if (submitting) return;
-    removeWidget();
+    security.clear();
     showStep(1);
   };
   $("#apply").onclick = async () => {
@@ -916,12 +858,8 @@ function booking(index) {
       return;
     }
     error.textContent = "";
-    if (!proof) {
-      if (!retry.hidden) return;
-      challenge();
-      verification.textContent = "보안 확인이 완료된 뒤 신청해 주세요.";
-      return;
-    }
+    const proof = security.read();
+    if (!proof) return;
     const values = Object.fromEntries(new FormData(form)),
       course = site.content.classes[index];
     const apply = $("#apply"),
@@ -954,7 +892,7 @@ function booking(index) {
       if (!form.isConnected) return;
       if (!response.ok) {
         if (response.status === 409 && result.error?.includes("잔여 좌석")) {
-          removeWidget();
+          security.clear();
           showStep(0);
           await reloadSchedule(result.error);
         } else error.textContent = result.error || "접수 내역을 확인해 주세요.";
@@ -981,7 +919,7 @@ function booking(index) {
           status.textContent = "예약번호를 길게 눌러 복사해 주세요.";
         }
       };
-      removeWidget();
+      security.clear();
       form.reset();
       $("#review dl").replaceChildren();
       $(".booking-title ol").hidden = true;
@@ -989,14 +927,11 @@ function booking(index) {
       $("#receipt h2").focus();
     } catch {
       error.textContent =
-        "접수 결과를 확인할 수 없습니다. 중복 신청 전 센터에 문의해 주세요.";
+        "접수 결과를 확인할 수 없습니다. 다시 신청하기 전에 ‘내 예약 확인’에서 접수 여부를 확인해 주세요.";
     } finally {
       apply.disabled = edit.disabled = submitting = false;
       apply.removeAttribute("aria-busy");
-      if (widget !== undefined && form.isConnected) {
-        proof = "";
-        if (!$("#review").hidden) window.turnstile.reset(widget);
-      }
+      if (form.isConnected && !$("#review").hidden) security.reset();
     }
   };
   showStep(0);
@@ -1027,7 +962,7 @@ function render(background = false) {
   const [page, id] = (location.hash.slice(1) || "home").split("/");
   const i = /^\d+$/.test(id) ? Number(id) : -1;
   $(".book").hash = page === "classes" && classes[i] ? `book/${i}` : "book";
-  document.querySelectorAll("nav a").forEach((a) => {
+  document.querySelectorAll("nav a, .lookup-link").forEach((a) => {
     if (a.hash === "#" + (page === "book" ? "classes" : page))
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -1045,7 +980,8 @@ function render(background = false) {
       ) + `<div class="wrap pad">${cards(page)}</div>`;
   } else if (page === "center") center();
   else if (page === "privacy") privacy();
-  else if (page === "book") loadBooking(i, turn);
+  else if (page === "book" || page === "lookup")
+    loadBooking(i, turn, page === "lookup");
   else home();
   document.title =
     ($(".hero") ? "" : $("h1").textContent + " | ") + site.content.center.name;
@@ -1110,7 +1046,8 @@ function setContent({ content: raw, rev }, remember = false) {
     }
   }
 }
-const onBooking = () => location.hash.split("/")[0] === "#book";
+const onBooking = () =>
+  ["#book", "#lookup"].includes(location.hash.split("/")[0]);
 let refreshing = false;
 async function refreshContent() {
   if (refreshing || onBooking()) return;
@@ -1134,7 +1071,7 @@ async function refreshContent() {
   }
 }
 
-// Load bot verification only when a visitor reaches the final review.
+// Load bot verification only on the review and lookup screens.
 let securityReady;
 function loadSecurity() {
   if (window.turnstile?.render) return Promise.resolve();
@@ -1162,16 +1099,129 @@ function loadSecurity() {
   });
   return securityReady;
 }
-async function loadBooking(index, turn) {
+// A token for one view cannot be carried into another view or reused after submission.
+function makeVerification(action, sitekey) {
+  const host = $("#challenge");
+  const hint = $("#verify-status");
+  const retry = $("#verify-again");
+  let widget,
+    token = "",
+    generation = 0,
+    loading = false;
+  function clear() {
+    generation++;
+    loading = false;
+    token = "";
+    retry.hidden = true;
+    hint.textContent = "";
+    if (widget != null) window.turnstile?.remove(widget);
+    widget = undefined;
+  }
+  async function start() {
+    if (loading || widget != null || !host.isConnected) return;
+    const turn = ++generation;
+    const active = () => turn === generation && host.isConnected;
+    function fail(message) {
+      if (!active()) return;
+      token = "";
+      hint.textContent = message;
+      retry.hidden = false;
+    }
+    const expired = () =>
+      fail("보안 확인 시간이 지났습니다. 다시 확인해 주세요.");
+    loading = true;
+    hint.textContent = "보안 확인 중입니다.";
+    retry.hidden = true;
+    try {
+      await loadSecurity();
+      if (!active()) return;
+      widget = window.turnstile.render(host, {
+        sitekey,
+        action,
+        language: "ko",
+        size: host.clientWidth < 305 ? "compact" : "flexible",
+        "response-field": false,
+        callback: (proof) => {
+          if (!active()) return;
+          token = proof;
+          hint.textContent = "";
+          retry.hidden = true;
+        },
+        "expired-callback": expired,
+        "timeout-callback": expired,
+        "error-callback": () => {
+          fail("보안 확인에 실패했습니다. 연결을 확인하고 다시 시도해 주세요.");
+          return true;
+        },
+      });
+    } catch {
+      fail(
+        "보안 확인을 불러오지 못했습니다. 연결을 확인한 후 다시 시도해 주세요.",
+      );
+    } finally {
+      if (active()) loading = false;
+    }
+  }
+  function read() {
+    if (!token && retry.hidden) {
+      start();
+      hint.textContent = "보안 확인이 끝나면 다시 눌러 주세요.";
+    }
+    return token;
+  }
+  retry.onclick = () => {
+    clear();
+    start();
+  };
+  return {
+    start,
+    clear,
+    read,
+    reset() {
+      token = "";
+      if (!host.isConnected || widget == null) return;
+      try {
+        hint.textContent = "보안 확인 중입니다.";
+        retry.hidden = true;
+        window.turnstile.reset(widget);
+      } catch {
+        clear();
+        start();
+      }
+    },
+  };
+}
+
+async function loadBooking(index, turn, lookup) {
   const courseId = classes[index]?.id;
-  main.innerHTML =
-    '<div class="wrap schedule-message"><h1>체험 예약</h1><p role="status">체험 일정을 확인하고 있습니다.</p></div>';
+  const title = lookup ? "내 예약 확인" : "체험 예약";
+  const loading = lookup
+    ? "조회 화면을 준비하고 있습니다."
+    : "체험 일정을 확인하고 있습니다.";
+  main.innerHTML = `<div class="wrap schedule-message"><h1>${title}</h1><p role="status">${loading}</p></div>`;
   try {
-    const latest = await readSchedule();
+    const [latest, module] = await Promise.all([
+      readSchedule(),
+      lookup ? import("./lookup.js?v=20261230-4") : null,
+    ]);
     if (turn !== bookingRequest || !onBooking()) return;
     setContent(latest, true);
     site = latest;
     sessions = latest.times;
+    if (lookup) {
+      if (!latest.sitekey) throw Error();
+      disposeBooking = module.mountLookup({
+        main,
+        request,
+        makeVerification,
+        sitekey: latest.sitekey,
+        dayLabel,
+        contact: contactLink(),
+        escapeText,
+      });
+      document.title = title + " | " + site.content.center.name;
+      return;
+    }
     const nextIndex = classes.findIndex((c) => c.id === courseId);
     if (courseId && nextIndex < 0) {
       main.innerHTML =
@@ -1188,8 +1238,7 @@ async function loadBooking(index, turn) {
     document.title = "체험 예약 | " + site.content.center.name;
   } catch {
     if (turn !== bookingRequest || !onBooking()) return;
-    main.innerHTML =
-      '<div class="wrap schedule-message"><h1>체험 예약</h1><p role="alert">일정을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.</p><button class="btn" id="retry">다시 시도</button></div>';
+    main.innerHTML = `<div class="wrap schedule-message"><h1>${title}</h1><p role="alert">${lookup ? "조회 화면" : "체험 일정"}을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.</p><button class="btn" id="retry">다시 시도</button></div>`;
     $("#retry").onclick = () => render();
   }
 }
@@ -1203,7 +1252,9 @@ function boot() {
   }
   window.addEventListener("hashchange", () => render());
   window.addEventListener("pageshow", (e) => {
-    if (e.persisted) refreshContent();
+    if (!e.persisted) return;
+    if (location.hash === "#lookup") render();
+    else refreshContent();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") refreshContent();
