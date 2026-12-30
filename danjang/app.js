@@ -1104,12 +1104,15 @@ function makeVerification(action, sitekey) {
   const host = $("#challenge");
   const hint = $("#verify-status");
   const retry = $("#verify-again");
+  const instruction = "위 보안 확인란을 선택해 주세요.";
   let widget,
     token = "",
     generation = 0,
+    interactive = false,
     loading = false;
   function clear() {
     generation++;
+    interactive = false;
     loading = false;
     token = "";
     retry.hidden = true;
@@ -1124,6 +1127,7 @@ function makeVerification(action, sitekey) {
     function fail(message) {
       if (!active()) return;
       token = "";
+      interactive = false;
       hint.textContent = message;
       retry.hidden = false;
     }
@@ -1141,9 +1145,20 @@ function makeVerification(action, sitekey) {
         language: "ko",
         size: host.clientWidth < 305 ? "compact" : "flexible",
         "response-field": false,
+        "before-interactive-callback": () => {
+          if (!active()) return;
+          interactive = true;
+          hint.textContent = instruction;
+        },
+        "after-interactive-callback": () => {
+          if (!active()) return;
+          interactive = false;
+          if (!token && retry.hidden) hint.textContent = "보안 확인 중입니다.";
+        },
         callback: (proof) => {
           if (!active()) return;
           token = proof;
+          interactive = false;
           hint.textContent = "";
           retry.hidden = true;
         },
@@ -1165,7 +1180,9 @@ function makeVerification(action, sitekey) {
   function read() {
     if (!token && retry.hidden) {
       start();
-      hint.textContent = "보안 확인이 끝나면 다시 눌러 주세요.";
+      hint.textContent = interactive
+        ? instruction
+        : "보안 확인이 끝나면 다시 눌러 주세요.";
     }
     return token;
   }
@@ -1179,6 +1196,7 @@ function makeVerification(action, sitekey) {
     read,
     reset() {
       token = "";
+      interactive = false;
       if (!host.isConnected || widget == null) return;
       try {
         hint.textContent = "보안 확인 중입니다.";
